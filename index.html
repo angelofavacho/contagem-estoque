@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .kg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .kg button{height:clamp(44px,6.5vh,54px);border-radius:13px;background:var(--soft);font-size:21px;font-weight:500}
 .kg .f{font-size:18px}.kg .s{font-size:12px;font-weight:600;line-height:1.1}.kg .w{grid-column:span 2}
-.nv{display:grid;grid-template-columns:1fr .8fr 1.4fr;gap:8px;margin-top:8px}
+.nv{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:8px}
 .pill{height:48px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;color:var(--ink)}
 .pill.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .menu{position:fixed;inset:0;z-index:8;display:none}.menu.show{display:block}
@@ -65,7 +65,7 @@ body{padding-top:env(safe-area-inset-top)}
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar">✕</button></div></div>
  <div class="disp" id="disp"></div><div class="op" id="op"></div>
  <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="/">÷</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="*">×</button><button class="f" data-k="c">C</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="-">−</button><button class="f" data-k="+">+</button><button data-k=",">,</button><button class="w">0</button><button class="s" data-k="p">pct</button><button class="s" data-k="zero">Não tem</button></div>
- <div class="nv"><button class="pill" id="pv">‹ Anterior</button><button class="pill" id="ok">OK</button><button class="pill dark" id="nx">Próximo ›</button></div>
+ <div class="nv"><button class="pill" id="pv">‹ Anterior</button><button class="pill dark" id="nx">Próximo ›</button></div>
 </div></div>
 <div class="menu" id="menu"><div class="bk" id="mbk"></div><div class="box">
  <button class="pill dark" id="mPed">Pedido no Zap</button><button class="pill" id="mFill">Completar o resto</button><button class="pill" id="mClose">Fechar o dia</button><button class="pill" id="mMe">Trocar quem está contando</button>
@@ -198,7 +198,7 @@ function key(k){
 $('#kg').onclick=function(e){var b=e.target.closest('button');if(b)key(b.getAttribute('data-k')||b.textContent)};
 $('#op').onclick=function(e){var b=e.target.closest('.o');if(!b)return;put(opts[+b.getAttribute('data-i')].v);txt='';fresh=true;step(1,true)};
 $('#pv').onclick=function(){step(-1)};$('#nx').onclick=function(){step(1)};
-$('#sx').onclick=function(){closeSheet()};$('#ok').onclick=function(){closeSheet()};
+$('#sx').onclick=function(){closeSheet()};
 (function(){var g=$('#grab'),sh=$('#sheet'),y0=null,dy=0;
  g.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
  g.addEventListener('touchmove',function(e){if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+dy+'px)'},{passive:true});
