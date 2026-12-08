@@ -81,7 +81,7 @@ function est(x){return 'Em estoque: '+fmt(x.antes)+(x.antes!==''&&x.antes!==null
 function fmt(v){if(v===''||v===null||v===undefined)return '—';return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3})}
 function toast(t){var m=$('#toast');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.display='none'},2400)}
 var API='https://script.google.com/macros/s/AKfycbw4BVYedkC9tFdHtJL498Q5a_eQl2NiZn5Od53dj_yM0ZOYJOPzd9IVtD1Vlg-JExCq/exec',KEY='',FILA=[],sending=false;
-try{KEY=localStorage.getItem('contagem_key')||'';FILA=JSON.parse(localStorage.getItem('contagem_fila')||'[]')}catch(e){}
+try{KEY=localStorage.getItem('contagem_key')||'domhfrf7';FILA=JSON.parse(localStorage.getItem('contagem_fila')||'[]')}catch(e){}
 function run(fn,args,ok,fail){fail=fail||function(e){toast('Erro: '+e)};
  if(!navigator.onLine){fail('Sem internet');return}
  fetch(API,{method:'POST',body:JSON.stringify({k:KEY,fn:fn,args:args||[]})}).then(function(r){return r.json()}).then(function(j){
