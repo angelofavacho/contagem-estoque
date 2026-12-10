@@ -360,7 +360,7 @@ function drawPed(){
   var nm='<span><b>'+esc(x.nome)+'</b>'+(g==='hort'?'<span class="pmin">'+(c.min?'mín '+fmt(c.min)+' '+(c.min!==1&&c.pl?c.pl:c.u):'sem mínimo')+'</span>':'')+'</span>';
   var tc=c.sem?'<span class="pt"></span>':c.man?'<span><input class="pe pe2" inputmode="decimal" placeholder="?" data-t="'+x.prow+'" value="'+(tm===''?'':fmt(tm))+'"></span>':'<span class="pt">'+fmt(tm)+'</span>';
   return '<div class="pdr">'+nm+tc+'<span><input class="pe" inputmode="decimal" placeholder="0" data-q="'+x.prow+'" value="'+v+'"></span><span class="pto" id="pt'+x.prow+'"></span></div>'}).join('');
- h+='<a class="zap" id="wa" target="_blank" href="https://wa.me/'+fone+'?text='+encodeURIComponent(msgPed(g))+'">Mandar no Zap</a></div>';
+ h+='<a class="zap" id="wa" target="_blank" href="https://wa.me/'+fone+'?text='+encodeURIComponent(msgPed(g))+'">Enviar pedido</a></div>';
  if(TAB==='pedido'){$('#app').innerHTML=h+'<div class="pad"></div>';bindTheme()}else{$('#ped').innerHTML=h;$('#pb').onclick=function(){$('#ped').classList.remove('show');load(home)}}
  document.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){PG=b.getAttribute('data-pg');drawPed()}});
  var L=itensPed(g),tot=function(x){var el=$('#pt'+x.prow);if(!el)return;var tm=temPed(g,x),c=g==='hort'?hc(x):{};if(c.sem){el.textContent='';return}if(tm===''){el.textContent='—';el.style.color='';return}var t=Math.round((tm+pedir(g,x))*1000)/1000;el.textContent=fmt(t);el.style.color=c.min&&t<c.min?'var(--red)':''};
