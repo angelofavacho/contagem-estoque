@@ -52,7 +52,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .handle{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 4px}
 .sh{display:flex;align-items:flex-start;gap:10px}
 .sh .n{flex:1;min-width:0}.sh .n b{display:block;font-size:19px;font-weight:700;letter-spacing:-.2px;line-height:1.15}.sh .n span{font-size:13px;color:var(--mute)}
-.x{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.x{width:36px;height:36px;border-radius:50%;background:none;color:var(--mute);margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 .disp{font-size:40px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1.1;min-height:46px;overflow-wrap:anywhere}
 .disp.ph{color:var(--line)}
 .op{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;min-height:34px;margin-bottom:6px}
@@ -92,7 +92,7 @@ body{padding-top:env(safe-area-inset-top)}
 <div class="wrap" id="app"><div class="load">Carregando…</div></div>
 <div class="sheet" id="sheet"><div class="in">
  <div class="grab" id="grab"><div class="handle"></div>
-  <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar">✕</button></div></div>
+  <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
  <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div>
  <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="*">×</button><button data-k=",">,</button><button>0</button><button class="f s" data-k="zero">Acabou</button><button class="nxk" data-k="nx">Próximo</button></div>
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
