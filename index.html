@@ -341,5 +341,5 @@ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function
 $('#fbk').onclick=function(){$('#fm').classList.remove('show')};$('#ibk').onclick=function(){$('#inv').classList.remove('show')};
 var _oi=openItem,_cs=closeSheet;openItem=function(i){_oi(i);document.body.classList.add('calc')};closeSheet=function(){_cs();document.body.classList.remove('calc')};
 pend=FILA.length;if(!KEY)vKey();else{load(home);envia()}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){var _tinha=!!navigator.serviceWorker.controller,_rec=false;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})});navigator.serviceWorker.addEventListener('controllerchange',function(){if(_tinha&&!_rec&&CUR<0){_rec=true;location.reload()}})}
 </script></body></html>
