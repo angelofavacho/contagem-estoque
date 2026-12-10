@@ -338,7 +338,7 @@ $('#mPed').onclick=function(){$('#menu').classList.remove('show');closeSheet();o
 $('#mFill').onclick=function(){$('#menu').classList.remove('show');closeSheet();if(!navigator.onLine)return toast('Precisa de internet pra isso');if(pend){envia();return toast('Esperando enviar a contagem…')}toast('Completando…');run('completarTudo',[],function(d){D=d;saveD();home();toast('Vazios completados com a contagem anterior')})};
 $('#mClose').onclick=function(){var b=this;if(!navigator.onLine)return toast('Precisa de internet pra isso');if(pend){envia();return toast('Esperando enviar a contagem…')}if(!sure){sure=true;b.textContent='Toque de novo pra fechar o dia';setTimeout(function(){sure=false;b.textContent='Fechar o dia'},4000);return}sure=false;b.textContent='Fechar o dia';$('#menu').classList.remove('show');closeSheet();toast('Fechando…');run('fecharApp',[],function(d){D=d;saveD();home();toast('Dia salvo no Histórico')})};
 $('#mMe').onclick=function(){$('#menu').classList.remove('show');closeSheet();ME='';home()};
-var HCFG={'tomate':{min:4,u:'kg'},'cebola':{min:4,u:'kg'},'pimentao':{min:1,u:'kg'},'manjericao':{min:2,u:'maço',pl:'maços',man:1},'agua mineral':{min:2,u:'galão',pl:'galões',man:1},'cuba de ovo':{u:'cuba',pl:'cubas',man:1}};
+var HCFG={'tomate':{min:4,u:'kg'},'cebola':{min:4,u:'kg'},'pimentao':{min:1,u:'kg'},'manjericao':{min:0.2,u:'kg'},'agua mineral':{min:2,u:'galão',pl:'galões',sem:1},'cuba de ovo':{u:'cuba',pl:'cubas',sem:1}};
 var HEXTRA=[{nome:'Água mineral',prow:'xa'},{nome:'Cuba de ovo',prow:'xo'}];
 function hc(x){return HCFG[norm(x.nome)]||{u:'kg'}}
 function itensPed(g){if(g!=='hort')return D[g];var l=D.hort.slice();HEXTRA.forEach(function(e){if(!l.some(function(y){return norm(y.nome)===norm(e.nome)}))l.push({nome:e.nome,tem:'',prow:e.prow})});return l}
@@ -358,12 +358,12 @@ function drawPed(){
  h+='<div class="list"><div class="pdr pdh"><span>Item</span><span>tem</span><span>pedir</span><span>total</span></div>';
  h+=itensPed(g).map(function(x){var q=PO[g][x.prow],v=q===undefined||q===''?'':fmt(q),c=g==='hort'?hc(x):{},tm=temPed(g,x);
   var nm='<span><b>'+esc(x.nome)+'</b>'+(g==='hort'?'<span class="pmin">'+(c.min?'mín '+fmt(c.min)+' '+(c.min!==1&&c.pl?c.pl:c.u):'sem mínimo')+'</span>':'')+'</span>';
-  var tc=c.man?'<span><input class="pe pe2" inputmode="decimal" placeholder="?" data-t="'+x.prow+'" value="'+(tm===''?'':fmt(tm))+'"></span>':'<span class="pt">'+fmt(tm)+'</span>';
+  var tc=c.sem?'<span class="pt"></span>':c.man?'<span><input class="pe pe2" inputmode="decimal" placeholder="?" data-t="'+x.prow+'" value="'+(tm===''?'':fmt(tm))+'"></span>':'<span class="pt">'+fmt(tm)+'</span>';
   return '<div class="pdr">'+nm+tc+'<span><input class="pe" inputmode="decimal" placeholder="0" data-q="'+x.prow+'" value="'+v+'"></span><span class="pto" id="pt'+x.prow+'"></span></div>'}).join('');
  h+='<a class="zap" id="wa" target="_blank" href="https://wa.me/'+fone+'?text='+encodeURIComponent(msgPed(g))+'">Mandar no Zap</a></div>';
  if(TAB==='pedido'){$('#app').innerHTML=h+'<div class="pad"></div>';bindTheme()}else{$('#ped').innerHTML=h;$('#pb').onclick=function(){$('#ped').classList.remove('show');load(home)}}
  document.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){PG=b.getAttribute('data-pg');drawPed()}});
- var L=itensPed(g),tot=function(x){var el=$('#pt'+x.prow);if(!el)return;var tm=temPed(g,x),c=g==='hort'?hc(x):{};if(tm===''){el.textContent='—';el.style.color='';return}var t=Math.round((tm+pedir(g,x))*1000)/1000;el.textContent=fmt(t);el.style.color=c.min&&t<c.min?'var(--red)':''};
+ var L=itensPed(g),tot=function(x){var el=$('#pt'+x.prow);if(!el)return;var tm=temPed(g,x),c=g==='hort'?hc(x):{};if(c.sem){el.textContent='';return}if(tm===''){el.textContent='—';el.style.color='';return}var t=Math.round((tm+pedir(g,x))*1000)/1000;el.textContent=fmt(t);el.style.color=c.min&&t<c.min?'var(--red)':''};
  L.forEach(tot);
  var zap=function(){$('#wa').href='https://wa.me/'+fone+'?text='+encodeURIComponent(msgPed(g))};
  var bind=function(inp,attr,set){var up=function(){var r=ev(inp.value,0),id=inp.getAttribute(attr),x=L.find(function(y){return String(y.prow)===id});set(id,r.empty||r.err?'':r.v);poSave();tot(x);zap()};inp.oninput=up;inp.onchange=up;inp.onfocus=function(){inp.select()};inp.onkeydown=function(e){if(e.key==='Enter'){var all=[].slice.call(document.querySelectorAll('.pe')),k=all.indexOf(inp);if(all[k+1])all[k+1].focus();else inp.blur()}}};
