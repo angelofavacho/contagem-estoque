@@ -33,6 +33,12 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .ivl{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.ivl b{font-weight:600;font-variant-numeric:tabular-nums}.ivl i{font-style:normal;font-size:12px;color:var(--mute)}
 .list{touch-action:pan-y}.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @keyframes gira{to{transform:rotate(360deg)}}.gira svg{animation:gira .8s linear infinite}
+.dl{display:flex;align-items:flex-end;gap:8px;margin:8px 0 4px;min-height:66px}.dv{flex:1;min-width:0;display:block}
+.dx{display:block;font-size:14px;color:var(--mute);min-height:18px}
+#disp{font-size:46px;font-weight:700;text-align:left;line-height:1;display:inline;min-height:0}#du{font-size:17px;color:var(--mute);margin-left:6px}
+.dd{font-size:14px;color:var(--mute);padding-bottom:6px;white-space:nowrap}.dd b{color:var(--ink);font-weight:600}
+.kg{grid-template-columns:repeat(4,minmax(0,1fr))!important}.kg .f{background:var(--line)}.kg .nxk{background:var(--ink);color:var(--bg);font-size:16px;font-weight:600}.kg .s{font-size:14px!important}
+.ft{display:flex;justify-content:space-between;margin-top:8px}.ft button{font-size:14px;color:var(--mute);padding:8px 2px}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);flex:none}.dot.ok{background:var(--ink);border-color:var(--ink)}
 .low{color:var(--red)!important}
 .sec{margin:0 -18px;padding:16px 18px 6px;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -87,9 +93,9 @@ body{padding-top:env(safe-area-inset-top)}
 <div class="sheet" id="sheet"><div class="in">
  <div class="grab" id="grab"><div class="handle"></div>
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar">✕</button></div></div>
- <div class="disp" id="disp"></div><div class="op" id="op"></div>
- <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="/">÷</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="*">×</button><button class="f" data-k="c">C</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="-">−</button><button class="f" data-k="+">+</button><button data-k=",">,</button><button class="w">0</button><button class="s" data-k="p">pct</button><button class="s" data-k="zero">Não tem</button></div>
- <div class="nv"><button class="pill" id="pv">‹ Anterior</button><button class="pill dark" id="nx">Próximo ›</button></div>
+ <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div>
+ <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="*">×</button><button data-k=",">,</button><button>0</button><button class="f s" data-k="zero">Acabou</button><button class="nxk" data-k="nx">Próximo</button></div>
+ <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
 <div class="menu" id="inv"><div class="bk" id="ibk"></div><div class="box" id="invb" style="gap:0"></div></div><div class="menu" id="menu"><div class="bk" id="mbk"></div><div class="box">
  <button class="pill dark" id="mPed" style="display:none">Pedido no Zap</button><button class="pill" id="mFill">Completar o resto</button><button class="pill" id="mClose" style="display:none">Fechar o dia</button><button class="pill" id="mMe">Trocar quem está contando</button>
@@ -249,7 +255,7 @@ function openItem(i){
  if(CUR>=0&&CUR!==i)commit();
  var prev=CUR;CUR=i;var x=D.itens[i];txt=x.hoje===''?'':String(x.hoje).replace('.',',');fresh=true;
  if(prev>=0)updRow(prev);updRow(i);
- $('#sn').textContent=x.item;$('#ss').textContent=x.un+(x.pct>1?' · pacote com '+fmt(x.pct):'')+' · '+est(x);
+ $('#sn').textContent=x.item;var pk=LIST.indexOf(i);$('#ss').textContent=setCurto(x.setor)+(pk>=0?' · '+(pk+1)+' de '+LIST.length:'');
  var sh=$('#sheet');sh.style.transform='';sh.classList.add('show');
  draw();
  setTimeout(function(){var h=sh.offsetHeight;$('#pad').style.height=(h+20)+'px';var r=document.querySelector('.row[data-i="'+i+'"]');if(r){var rb=r.getBoundingClientRect(),tp=$('.top')?$('.top').getBoundingClientRect().bottom:0,limit=window.innerHeight-h-8;if(rb.bottom>limit)window.scrollBy(0,rb.bottom-limit);else if(rb.top<tp)window.scrollBy(0,rb.top-tp)}},230);
@@ -275,12 +281,17 @@ function options(it,t){
  return[{v:r.v,l:(r.expr?'= ':'')+fmt(r.v)}];
 }
 function draw(){
- var it=D.itens[CUR],x=$('#disp');if(!it)return;
- if(txt){x.textContent=txt.replace(/\*/g,'×').replace(/\//g,'÷').replace(/p/g,' pct');x.className='disp'}
- else{x.textContent=it.hoje!==''?fmt(it.hoje):'0';x.className='disp ph'}
- opts=options(it,txt);
- var show=opts.length>1||(opts[0]&&/^= /.test(opts[0].l));
- $('#op').innerHTML=show?opts.map(function(o,k){return '<button class="o'+(k?'':' d')+'" data-i="'+k+'">'+esc(o.l)+'</button>'}).join(''):(ev(txt,it.pct).err?'<span style="color:var(--red);font-size:13px">Conta incompleta</span>':'');
+ var it=D.itens[CUR];if(!it)return;var x=$('#disp'),dx=$('#dx'),r=ev(txt,0),val=null,expr=/[+*]/.test(txt.replace(/^-/,''));
+ dx.style.color='';dx.textContent='';
+ if(!txt){val=it.hoje!==''?Number(it.hoje):null;x.textContent=it.hoje!==''?fmt(it.hoje):'0';x.className='disp ph'+(it.hoje!==''?' tem':'')}
+ else if(r.err){x.textContent='…';x.className='disp';dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ');}
+ else{val=r.v;x.textContent=fmt(r.v);x.className='disp';if(expr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ')+' =';}
+ if(txt&&r.err&&/[0-9,]$/.test(txt)){dx.style.color='var(--red)'}
+ $('#du').textContent=unl(it);
+ var tem=it.antes!==''&&it.antes!==null&&it.antes!==undefined,dd='';
+ if(tem){dd='ontem '+fmt(it.antes);if(val!==null){var d=Math.round((val-Number(it.antes))*1000)/1000;if(d!==0)dd+=' · <b>'+(d>0?'+':'−')+fmt(Math.abs(d))+'</b>'}}
+ $('#dd').innerHTML=dd;
+ opts=(txt&&!r.err&&!r.empty)?[{v:r.v}]:[];
 }
 function put(v){
  var it=D.itens[CUR];if(!it||it.hoje===v)return;var i=CUR;marca(it);delete IGUAL[it.row];it.hoje=v;it.por=v===''?'':ME;updRow(i);
@@ -297,6 +308,7 @@ function step(d,done){
 }
 function key(k){
  var it=D.itens[CUR];if(!it)return;
+ if(k==='nx'){step(1);return}
  if(k==='zero'){put(0);txt='';fresh=true;step(1,true);return}
  if(fresh&&/^[0-9,]$/.test(k))txt='';
  fresh=false;
@@ -307,8 +319,7 @@ function key(k){
  draw();
 }
 $('#kg').onclick=function(e){var b=e.target.closest('button');if(b)key(b.getAttribute('data-k')||b.textContent)};
-$('#op').onclick=function(e){var b=e.target.closest('.o');if(!b)return;put(opts[+b.getAttribute('data-i')].v);txt='';fresh=true;step(1,true)};
-$('#pv').onclick=function(){step(-1)};$('#nx').onclick=function(){step(1)};
+$('#pv').onclick=function(){step(-1)};$('#ig').onclick=function(){var it=D.itens[CUR];if(!it)return;if(it.antes===''||it.antes===null||it.antes===undefined){toast('Sem contagem de ontem');return}txt='';fresh=true;put(Number(it.antes));IGUAL[it.row]=1;updRow(CUR);step(1,true)};
 $('#sx').onclick=function(){closeSheet()};
 (function(){var g=$('#grab'),sh=$('#sheet'),y0=null,dy=0;
  g.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
