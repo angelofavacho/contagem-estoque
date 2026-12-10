@@ -154,7 +154,7 @@ function home(){if(!ME)return vQuem();
  var ck='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  var tabs='<div class="stabs"><button class="'+(SEC===''?'on':'')+'" data-st="" id="fch">'+fl[F]+' <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:1px"><path d="M6 9l6 6 6-6"/></svg></button>'+setList().map(function(st){var t=secCount(st);return '<button class="'+(SEC===st?'on':'')+'" data-st="'+esc(st)+'">'+esc(curto(st))+(!vendo&&t[1]&&t[0]===t[1]?ck:'')+'</button>'}).join('')+'</div>';
  var vw=vendo?'<div class="vw"><span>'+(DIA<K?'Contagem de '+esc(D.semana.dias[DIA])+', só pra ver':'Previsão, não dá pra contar aqui')+'</span><button id="vh">voltar pra hoje</button></div>':'';
- $('#app').innerHTML='<div class="top"><div class="hd"><h1>Contar</h1><button class="ic" id="rf" aria-label="Atualizar">'+IC.ref+'</button><button class="ic" id="sb" aria-label="Buscar">'+IC.search+'</button><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button><button class="dots" id="dots" aria-label="Mais opções">⋯</button></div>'+
+ $('#app').innerHTML='<div class="top"><div class="hd"><h1>Contar</h1><button class="ic" id="sb" aria-label="Buscar">'+IC.search+'</button><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button><button class="dots" id="dots" aria-label="Mais opções">⋯</button></div>'+
  wkHtml()+vw+((SHOWQ||Q)?'<input class="search" id="q" placeholder="Buscar item" value="'+esc(Q)+'">':'')+tabs+
  '<div class="sl"><span id="sub"></span>'+'</div></div><div class="list" id="list"></div><div class="pad" id="pad"></div>';
  document.querySelectorAll('[data-st]:not(#fch)').forEach(function(b){b.onclick=function(){SEC=b.getAttribute('data-st');closeSheet();home();window.scrollTo(0,0)}});
@@ -167,7 +167,6 @@ function home(){if(!ME)return vQuem();
  })();
  var so=document.querySelector('.stabs .on');if(so&&so.scrollIntoView)so.scrollIntoView({inline:'center',block:'nearest'});
  $('#dots').onclick=function(){$('#menu').classList.add('show')};
- $('#rf').onclick=function(){var b=this;b.classList.add('gira');sync(true,function(ok){b.classList.remove('gira');toast(ok?'Atualizado':'Sem internet')})};
  bindTheme();
  $('#sb').onclick=function(){SHOWQ=!(SHOWQ||Q);if(!SHOWQ)Q='';home();var q=$('#q');if(q)q.focus()};
  if($('#q'))$('#q').oninput=function(){Q=this.value;buildList();drawList()};
