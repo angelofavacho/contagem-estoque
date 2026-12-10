@@ -53,6 +53,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .frow{min-height:58px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.frow .n b{display:block;font-size:16px;font-weight:600}.frow .n span{font-size:12px;color:var(--mute)}
 .fc{text-align:right}.fc b{font-size:17px;font-weight:600}.fc small{display:block;font-size:11px;color:var(--mute);margin-top:-1px}.fc .fo{color:var(--mute)}.fc .fz{color:var(--red)}
 .fsec{font-size:13px;font-weight:600;color:var(--mute);padding:14px 0 2px}.fzs{color:var(--red)}
+.erow{display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--line);width:100%;text-align:left}.erow .n{flex:1}.erow .n b{display:block;font-size:16px;font-weight:600}.erow .n span{font-size:13px;color:var(--mute)}
+.echg{padding:8px 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}.echev{font-size:22px;color:var(--mute)}.pdif{color:var(--red)!important}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);flex:none}.dot.ok{background:var(--ink);border-color:var(--ink)}
 .low{color:var(--red)!important}
 .sec{margin:0 -18px;padding:16px 18px 6px;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -290,6 +292,31 @@ function futList(){var K=D.semana.k,dn=['Sexta','Sábado','Domingo','Segunda','T
  if(o.length)h+='<div class="fsec">Deve sobrar</div>'+o.map(function(i){return row(i,'o')}).join('');
  if(n.length)h+='<div class="fsec">Sem previsão</div>'+n.map(function(i){return row(i,'n')}).join('');
  return h||'<div class="empty">Nenhum item aqui.</div>'}
+
+var ENTS=[];try{ENTS=JSON.parse(localStorage.getItem('contagem_ent')||'[]')}catch(e){ENTS=[]}
+function entSave(){try{localStorage.setItem('contagem_ent',JSON.stringify(ENTS.slice(0,15)))}catch(e){}}
+function entLoad(){if(!navigator.onLine)return;run('lerEntregas',[],function(d){if(FILA.some(function(o){return o.fn==='salvarPedidoEnviado'||o.fn==='salvarChegada'}))return;ENTS=d||[];entSave();if(PG==='ent'&&$('#entl')){$('#entl').innerHTML=entHtml();bindEnt()}},function(){})}
+function diaNome(iso){var p=String(iso).split('-');if(p.length<3)return '';var d=new Date(+p[0],+p[1]-1,+p[2]);return ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][d.getDay()]}
+function entDif(e){var n=0;e.itens.forEach(function(x){if(x[2]!==''&&Number(x[2])!==Number(x[1]))n++});return n}
+function entHtml(){var es=ENTS.filter(function(e){return e.sit==='esperando'}),ok=ENTS.filter(function(e){return e.sit!=='esperando'}),h='';
+ h+='<div class="fsec">Esperando chegar</div>';
+ h+=es.length?es.map(function(e){return '<div class="erow"><span class="n"><b>'+esc(e.tipo)+', pedido de '+esc(diaNome(e.pedido)||'')+'</b><span>chega '+esc(diaNome(e.chega))+', '+e.itens.length+' ite'+(e.itens.length>1?'ns':'m')+'</span></span><button class="echg" data-e="'+esc(e.id)+'">Chegou</button></div>'}).join(''):'<p class="rsub">Nenhum pedido esperando. Quando o gerente tocar em Enviar no WhatsApp, o pedido aparece aqui.</p>';
+ if(ok.length){h+='<div class="fsec">Já chegou</div>'+ok.map(function(e){var d=entDif(e);return '<button class="erow" data-e="'+esc(e.id)+'"><span class="n"><b>'+esc(e.tipo)+', pedido de '+esc(diaNome(e.pedido))+'</b><span'+(d?' style="color:var(--red)"':'')+'>'+(d?'veio diferente em '+d+' ite'+(d>1?'ns':'m'):'veio igual')+(e.lancou?', '+esc(e.lancou):'')+'</span></span><span class="echev">›</span></button>'}).join('')}
+ return h}
+function bindEnt(){document.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();entAbre(b.getAttribute('data-e'),b.classList.contains('echg'))}})}
+function entAbre(id,edit){var e=ENTS.find(function(x){return x.id===id});if(!e)return;var esp=e.sit==='esperando',ed=esp||edit;
+ var h='<div class="ptop"><button class="dots" id="eb" aria-label="Voltar">‹</button><div style="flex:1"><h2 style="font-size:18px">Chegou '+esc(e.tipo.toLowerCase())+'</h2><span class="sub" style="font-size:13px">pedido de '+esc(diaNome(e.pedido))+'</span></div></div><div class="list" style="padding-bottom:40px">';
+ if(esp)h+='<button class="zap" id="eig" style="width:100%;border:0;margin-top:14px">Veio igual ao pedido</button><p class="rsub" style="text-align:center;padding-top:0">ou mude só o que veio diferente</p>';
+ h+='<div class="pdr pdh" style="grid-template-columns:1fr 56px 70px"><span>Item</span><span>pediu</span><span style="text-align:center">chegou</span></div>';
+ h+=e.itens.map(function(x,k){var c=x[2]===''?x[1]:x[2],dif=x[2]!==''&&Number(x[2])!==Number(x[1]);return '<div class="pdr" style="grid-template-columns:1fr 56px 70px"><b>'+esc(x[0])+'</b><span class="pt">'+fmt(x[1])+'</span>'+(ed?'<span><input class="pe'+(dif?' pdif':'')+'" inputmode="decimal" data-k="'+k+'" value="'+fmt(c)+'"></span>':'<span class="pto"'+(dif?' style="color:var(--red)"':'')+'>'+fmt(c)+'</span>')+'</div>'}).join('');
+ h+=ed?'<button class="pill'+(esp?'':' dark')+'" id="esv" style="width:100%;margin-top:16px">'+(esp?'Salvar com diferença':'Salvar')+'</button>':'<p class="rsub">Lançado por '+esc(e.lancou||'?')+'</p><button class="pill" id="eed" style="width:100%;margin-top:10px">Editar</button>';
+ h+='</div>';$('#res').innerHTML=h;$('#res').classList.add('show');$('#res').scrollTop=0;
+ var fe=function(){$('#res').classList.remove('show');if($('#entl')){$('#entl').innerHTML=entHtml();bindEnt()}};$('#eb').onclick=fe;
+ var salva=function(vals){e.itens.forEach(function(x,k){x[2]=vals[k]});e.sit='chegou';e.lancou=ME;entSave();enfileira('salvarChegada',[e.id,e.itens.map(function(x){return [x[0],x[2]]}),ME],'c'+e.id);toast('Entrega salva');fe()};
+ if($('#eig'))$('#eig').onclick=function(){salva(e.itens.map(function(x){return x[1]}))};
+ if($('#esv'))$('#esv').onclick=function(){salva([].map.call(document.querySelectorAll('#res [data-k]'),function(inp){var r=ev(inp.value,0);return r.empty||r.err?0:r.v}))};
+ if($('#eed'))$('#eed').onclick=function(){entAbre(id,true)};
+ document.querySelectorAll('#res [data-k]').forEach(function(inp){inp.onfocus=function(){inp.select()};inp.oninput=function(){var r=ev(inp.value,0),x=e.itens[+inp.getAttribute('data-k')];inp.classList.toggle('pdif',!r.err&&!r.empty&&r.v!==Number(x[1]))}})}
 function grouped(){var h='',last=null;LIST.forEach(function(i){var s=D.itens[i].setor;if(s!==last&&!SEC){h+='<div class="sec" data-sec="'+esc(s)+'">'+esc(s)+'</div>';last=s}h+=rowHtml(i)});return h}
 function drawList(){var l=$('#list');if(!l)return;if(D.semana&&DIA>D.semana.k){l.innerHTML=futList();drawSub();return}l.innerHTML=LIST.length?grouped():'<div class="empty">'+(F==='acabando'?'Nada acabando. Preencha o Mínimo na planilha pra usar esse filtro.':'Nenhum item aqui.')+'</div>';drawSub()}
 function updRow(i){var r=document.querySelector('.row[data-i="'+i+'"]');if(r)r.outerHTML=rowHtml(i);drawSub()}
@@ -391,7 +418,8 @@ function drawPed(){
  if(g==='massa'){var ch={6:1,1:3,3:5};if(ch[w]!==undefined)info='<b>Pedido de '+DN[w]+'</b><span>chega '+DN[ch[w]]+'</span>';else{var nx=[6,1,3].map(function(d){return [(d-w+7)%7,d]}).sort(function(a,b){return a[0]-b[0]})[0][1];info='<b>Hoje não tem pedido</b><span>próximo: '+DN[nx]+'</span>'}}
  else info='<b>Pedido de '+DN[w]+'</b><span>chega '+DN[(w+1)%7]+'</span>';
  var h=(TAB==='pedido'?'<div class="top"><div class="hd"><h1>Pedido</h1><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button></div>':'<div class="top"><div class="ptop"><button class="dots" id="pb" aria-label="Voltar">‹</button><h2>Pedido</h2></div>')+
-  '<div class="stabs"><button class="'+(g==='massa'?'on':'')+'" data-pg="massa">Massa</button><button class="'+(g==='hort'?'on':'')+'" data-pg="hort">Hortifruti</button></div><div class="pinf">'+info+'</div></div>';
+  '<div class="stabs"><button class="'+(g==='massa'?'on':'')+'" data-pg="massa">Massa</button><button class="'+(g==='hort'?'on':'')+'" data-pg="hort">Hortifruti</button><button class="'+(g==='ent'?'on':'')+'" data-pg="ent">Entregas</button></div>'+(g==='ent'?'':'<div class="pinf">'+info+'</div>')+'</div>';
+ if(g==='ent'){h+='<div class="list" id="entl">'+entHtml()+'</div>';if(TAB==='pedido'){$('#app').innerHTML=h+'<div class="pad"></div>';bindTheme()}else{$('#ped').innerHTML=h;$('#pb').onclick=function(){$('#ped').classList.remove('show');load(home)}}document.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){PG=b.getAttribute('data-pg');drawPed()}});bindEnt();entLoad();return}
  h+='<div class="list"><div class="pdr pdh"><span>Item</span><span>tem</span><span>pedir</span><span>total</span></div>';
  h+=itensPed(g).map(function(x){var q=PO[g][x.prow],v=q===undefined||q===''?'':fmt(q),c=g==='hort'?hc(x):{},tm=temPed(g,x);
   var nm='<span><b>'+esc(x.nome)+'</b>'+(g==='hort'?'<span class="pmin">'+(c.min?'mín '+fmt(c.min)+' '+(c.min!==1&&c.pl?c.pl:c.u):'sem mínimo')+'</span>':'')+'</span>';
@@ -403,6 +431,7 @@ function drawPed(){
  var L=itensPed(g),tot=function(x){var el=$('#pt'+x.prow);if(!el)return;var tm=temPed(g,x),c=g==='hort'?hc(x):{};if(c.sem){el.textContent='';return}if(tm===''){el.textContent='—';el.style.color='';return}var t=Math.round((tm+pedir(g,x))*1000)/1000;el.textContent=fmt(t);el.style.color=c.min&&t<c.min?'var(--red)':''};
  L.forEach(tot);
  var zap=function(){$('#wa').href='https://wa.me/'+fone+'?text='+encodeURIComponent(msgPed(g))};
+ $('#wa').addEventListener('click',function(){var it=[];itensPed(g).forEach(function(x){var q=pedir(g,x);if(q>0)it.push([x.nome,q,(unPed(g,x,q)||'').trim()])});if(!it.length)return;var d=new Date();d.setDate(d.getDate()+(g==='massa'?2:1));var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var hj=new Date(),id=g+'-'+hj.getFullYear()+String(hj.getMonth()+1).padStart(2,'0')+String(hj.getDate()).padStart(2,'0');ENTS=ENTS.filter(function(e){return !(e.id===id&&e.sit==='esperando')});ENTS.unshift({id:id,tipo:g==='massa'?'Massa':'Hortifruti',pedido:iso,chega:iso,sit:'esperando',quem:ME,lancou:'',itens:it.map(function(a){return [a[0],a[1],'']})});entSave();enfileira('salvarPedidoEnviado',[g,iso,it,ME],'e'+id)});
  var bind=function(inp,attr,set){var up=function(){var r=ev(inp.value,0),id=inp.getAttribute(attr),x=L.find(function(y){return String(y.prow)===id});set(id,r.empty||r.err?'':r.v);poSave();tot(x);zap()};inp.oninput=up;inp.onchange=up;inp.onfocus=function(){inp.select()};inp.onkeydown=function(e){if(e.key==='Enter'){var all=[].slice.call(document.querySelectorAll('.pe')),k=all.indexOf(inp);if(all[k+1])all[k+1].focus();else inp.blur()}}};
  document.querySelectorAll('[data-q]').forEach(function(inp){bind(inp,'data-q',function(id,v){PO[g][id]=v})});
  document.querySelectorAll('[data-t]').forEach(function(inp){bind(inp,'data-t',function(id,v){PO.tem[id]=v})});
