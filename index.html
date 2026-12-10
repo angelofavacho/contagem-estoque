@@ -45,6 +45,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .pmin{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:1px}.pe2{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-weight:500}.pt{text-align:right;color:var(--mute);font-size:16px}.pto{text-align:right;font-weight:600;font-size:17px}
 .pe{width:100%;height:38px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);text-align:center;font-size:17px;font-weight:600;font-family:inherit;font-variant-numeric:tabular-nums;outline:none}.pe:focus{box-shadow:0 0 0 2px var(--ink)}.pe::placeholder{color:var(--mute);font-weight:400}
 .zap{display:flex;align-items:center;justify-content:center;height:50px;border-radius:25px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:600;margin:18px 0 10px;text-decoration:none}
+.dw{display:none;font-size:13px;color:var(--amb);margin:2px 0 2px}.warn .dw{display:block}.warn #disp{color:var(--amb)}.warn .dd b{color:var(--amb)}.warn .kg .nxk{background:var(--amb);color:#fff}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);flex:none}.dot.ok{background:var(--ink);border-color:var(--ink)}
 .low{color:var(--red)!important}
 .sec{margin:0 -18px;padding:16px 18px 6px;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -99,7 +100,7 @@ body{padding-top:env(safe-area-inset-top)}
 <div class="sheet" id="sheet"><div class="in">
  <div class="grab" id="grab"><div class="handle"></div>
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
- <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div>
+ <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
  <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="*">×</button><button data-k=",">,</button><button>0</button><button class="f s" data-k="zero">Acabou</button><button class="nxk" data-k="nx">Próximo</button></div>
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
@@ -266,7 +267,7 @@ function openItem(i){
  draw();
  setTimeout(function(){var h=sh.offsetHeight;$('#pad').style.height=(h+20)+'px';var r=document.querySelector('.row[data-i="'+i+'"]');if(r){var rb=r.getBoundingClientRect(),tp=$('.top')?$('.top').getBoundingClientRect().bottom:0,limit=window.innerHeight-h-8;if(rb.bottom>limit)window.scrollBy(0,rb.bottom-limit);else if(rb.top<tp)window.scrollBy(0,rb.top-tp)}},230);
 }
-function closeSheet(){if(CUR<0)return;commit();var p=CUR;CUR=-1;$('#sheet').classList.remove('show');$('#sheet').style.transform='';$('#pad').style.height='60px';updRow(p)}
+function closeSheet(){$('#sheet').classList.remove('warn');if(CUR<0)return;commit();var p=CUR;CUR=-1;$('#sheet').classList.remove('show');$('#sheet').style.transform='';$('#pad').style.height='60px';updRow(p)}
 function ev(str,pack){
  var s=String(str).trim().toLowerCase();if(!s)return{empty:true};
  s=s.replace(/[×x*]/g,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/\s+/g,'');
@@ -297,6 +298,7 @@ function draw(){
  var tem=it.antes!==''&&it.antes!==null&&it.antes!==undefined,dd='';
  if(tem){dd='ontem '+fmt(it.antes);if(val!==null){var d=Math.round((val-Number(it.antes))*1000)/1000;if(d!==0)dd+='<br><b>'+(d>0?'+':'−')+fmt(Math.abs(d))+'</b>'}}
  $('#dd').innerHTML=dd;
+ var an=Number(it.antes),wr=!!(txt&&tem&&an>0&&val!==null&&(val>an*2||val<an/2));$('#sheet').classList.toggle('warn',wr);var nk=document.querySelector('#kg [data-k="nx"]');if(nk)nk.textContent=wr?'Confirmar':'Próximo';
  opts=(txt&&!r.err&&!r.empty)?[{v:r.v}]:[];
 }
 function put(v){
