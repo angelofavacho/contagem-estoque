@@ -49,6 +49,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .rsub{font-size:14px;color:var(--mute);padding:14px 0 4px;text-transform:none}.rsub b{color:var(--ink);font-weight:600}
 .rh{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 2px}.rh.rr,.rr{color:var(--red)}.rh.ra,.ra{color:var(--amb)}
 .rl{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.rl i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}.rl>span:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.rn{color:var(--ink)}
+.fhd,.frow{display:grid;grid-template-columns:1fr 58px 64px;gap:8px;align-items:center}.fhd{font-size:12px;color:var(--mute);padding:10px 0 0}
+.frow{min-height:58px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.frow .n b{display:block;font-size:16px;font-weight:600}.frow .n span{font-size:12px;color:var(--mute)}
+.fc{text-align:right}.fc b{font-size:17px;font-weight:600}.fc small{display:block;font-size:11px;color:var(--mute);margin-top:-1px}.fc .fo{color:var(--mute)}.fc .fz{color:var(--red)}
+.fsec{font-size:13px;font-weight:600;color:var(--mute);padding:14px 0 2px}.fzs{color:var(--red)}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);flex:none}.dot.ok{background:var(--ink);border-color:var(--ink)}
 .low{color:var(--red)!important}
 .sec{margin:0 -18px;padding:16px 18px 6px;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -275,8 +279,19 @@ function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],falta=0,nm=func
  $('#res').innerHTML=h;$('#res').classList.add('show');$('#res').scrollTop=0;
  var fe=function(){$('#res').classList.remove('show')};$('#rb').onclick=fe;$('#rok').onclick=fe}
 function checaFim(){try{if(!D||DIA>=0&&D.semana&&DIA!==D.semana.k)return;if(D.itens.some(function(x){return x.hoje===''}))return;if(localStorage.getItem('contagem_resumo')===D.hoje)return;localStorage.setItem('contagem_resumo',D.hoje);setTimeout(function(){if(CUR>=0)closeSheet();resumo()},400)}catch(e){}}
+
+function futList(){var K=D.semana.k,dn=['Sexta','Sábado','Domingo','Segunda','Terça','Quarta','Quinta'][DIA],z=[],o=[],n=[];
+ LIST.forEach(function(i){var x=D.itens[i],zer=false;for(var j=K+1;j<=DIA;j++)if(x.sem&&x.sem[j]==='acabou')zer=true;var v=x.sem?x.sem[DIA]:'';if(zer)z.push(i);else if(v!==''&&v!==null&&v!==undefined)o.push(i);else n.push(i)});
+ var hj=function(x){var v=x.hoje!==''?x.hoje:x.antes;return v===''||v===null||v===undefined?'—':fmt(v)};
+ var row=function(i,c){var x=D.itens[i],v=x.sem?x.sem[DIA]:'',fv=c==='z'?'<b class="fz">0</b>':(c==='o'?'<b class="fo">'+fmt(v)+'</b>':'<b class="fo">—</b>'),u=esc(unl(x));
+  return '<div class="frow"><span class="n"><b>'+esc(x.item)+'</b>'+(SEC?'':'<span>'+esc(setCurto(x.setor))+'</span>')+'</span><span class="fc"><b>'+hj(x)+'</b><small>'+u+'</small></span><span class="fc">'+fv+'<small>'+u+'</small></span></div>'};
+ var h='<div class="fhd"><span></span><span class="fc">Hoje</span><span class="fc">'+dn+'</span></div>';
+ if(z.length)h+='<div class="fsec fzs">Zera até '+dn.toLowerCase()+'</div>'+z.map(function(i){return row(i,'z')}).join('');
+ if(o.length)h+='<div class="fsec">Deve sobrar</div>'+o.map(function(i){return row(i,'o')}).join('');
+ if(n.length)h+='<div class="fsec">Sem previsão</div>'+n.map(function(i){return row(i,'n')}).join('');
+ return h||'<div class="empty">Nenhum item aqui.</div>'}
 function grouped(){var h='',last=null;LIST.forEach(function(i){var s=D.itens[i].setor;if(s!==last&&!SEC){h+='<div class="sec" data-sec="'+esc(s)+'">'+esc(s)+'</div>';last=s}h+=rowHtml(i)});return h}
-function drawList(){var l=$('#list');if(!l)return;l.innerHTML=LIST.length?grouped():'<div class="empty">'+(F==='acabando'?'Nada acabando. Preencha o Mínimo na planilha pra usar esse filtro.':'Nenhum item aqui.')+'</div>';drawSub()}
+function drawList(){var l=$('#list');if(!l)return;if(D.semana&&DIA>D.semana.k){l.innerHTML=futList();drawSub();return}l.innerHTML=LIST.length?grouped():'<div class="empty">'+(F==='acabando'?'Nada acabando. Preencha o Mínimo na planilha pra usar esse filtro.':'Nenhum item aqui.')+'</div>';drawSub()}
 function updRow(i){var r=document.querySelector('.row[data-i="'+i+'"]');if(r)r.outerHTML=rowHtml(i);drawSub()}
 function openItem(i){
  if(CUR>=0&&CUR!==i)commit();
