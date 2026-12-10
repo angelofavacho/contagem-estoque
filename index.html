@@ -55,6 +55,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .fsec{font-size:13px;font-weight:600;color:var(--mute);padding:14px 0 2px}.fzs{color:var(--red)}
 .erow{display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--line);width:100%;text-align:left}.erow .n{flex:1}.erow .n b{display:block;font-size:16px;font-weight:600}.erow .n span{font-size:13px;color:var(--mute)}
 .echg{padding:8px 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}.echev{font-size:22px;color:var(--mute)}.pdif{color:var(--red)!important}
+.fer{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--amb) 13%,var(--bg));font-size:13px;line-height:1.4}.fer b{display:block;color:var(--amb);font-weight:600;margin-bottom:2px}.fer span{display:block;color:var(--ink)}.fer span:empty{display:none}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);flex:none}.dot.ok{background:var(--ink);border-color:var(--ink)}
 .low{color:var(--red)!important}
 .sec{margin:0 -18px;padding:16px 18px 6px;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -317,6 +318,16 @@ function entAbre(id,edit){var e=ENTS.find(function(x){return x.id===id});if(!e)r
  if($('#esv'))$('#esv').onclick=function(){salva([].map.call(document.querySelectorAll('#res [data-k]'),function(inp){var r=ev(inp.value,0);return r.empty||r.err?0:r.v}))};
  if($('#eed'))$('#eed').onclick=function(){entAbre(id,true)};
  document.querySelectorAll('#res [data-k]').forEach(function(inp){inp.onfocus=function(){inp.select()};inp.oninput=function(){var r=ev(inp.value,0),x=e.itens[+inp.getAttribute('data-k')];inp.classList.toggle('pdif',!r.err&&!r.empty&&r.v!==Number(x[1]))}})}
+
+var FERIADOS={'2026-12-24':'Véspera de Natal','2026-12-25':'Natal','2026-12-31':'Véspera de Ano Novo','2027-01-01':'Ano Novo','2027-01-12':'Aniversário de Belém','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-02-10':'Quarta de Cinzas','2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes','2027-05-01':'Dia do Trabalho','2027-05-27':'Corpus Christi','2027-08-15':'Adesão do Pará','2027-09-07':'Independência','2027-10-10':'Círio de Nazaré','2027-10-12':'Nossa Senhora Aparecida','2027-11-02':'Finados','2027-11-15':'Proclamação da República','2027-11-20':'Consciência Negra','2027-12-08':'Nossa Senhora da Conceição','2027-12-24':'Véspera de Natal','2027-12-25':'Natal','2027-12-31':'Véspera de Ano Novo','2028-01-01':'Ano Novo'};
+function isoD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function avisoFeriado(g){var h=new Date(),w=h.getDay(),ent,fim;
+ if(g==='massa'){var ch={6:1,1:3,3:5},nx={1:3,3:5,5:1};var dw=ch[w]!==undefined?ch[w]:null;if(dw===null){fim=4;ent=-1}else{ent=(dw-w+7)%7;var nd=nx[dw];fim=ent+((nd-dw+7)%7)-1}}
+ else{ent=1;fim=2}
+ var DN=['dom','seg','ter','qua','qui','sex','sáb'],l=[],noEnt='';
+ for(var i=1;i<=fim;i++){var d=new Date(h.getFullYear(),h.getMonth(),h.getDate()+i),f=FERIADOS[isoD(d)];if(!f)continue;var t=f+' ('+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+')';if(i===ent)noEnt=t;l.push(t)}
+ if(!l.length)return '';
+ return '<div class="fer"><b>Feriado chegando</b>'+(noEnt?'<span>A entrega cai no feriado: '+esc(noEnt)+'. Confirma com o fornecedor se vai vir.</span>':'')+'<span>'+(noEnt&&l.length===1?'':'No período desse pedido: '+esc(l.filter(function(x){return x!==noEnt}).join(', ')||l.join(', '))+'. Pode vender diferente do normal.')+'</span></div>'}
 function grouped(){var h='',last=null;LIST.forEach(function(i){var s=D.itens[i].setor;if(s!==last&&!SEC){h+='<div class="sec" data-sec="'+esc(s)+'">'+esc(s)+'</div>';last=s}h+=rowHtml(i)});return h}
 function drawList(){var l=$('#list');if(!l)return;if(D.semana&&DIA>D.semana.k){l.innerHTML=futList();drawSub();return}l.innerHTML=LIST.length?grouped():'<div class="empty">'+(F==='acabando'?'Nada acabando. Preencha o Mínimo na planilha pra usar esse filtro.':'Nenhum item aqui.')+'</div>';drawSub()}
 function updRow(i){var r=document.querySelector('.row[data-i="'+i+'"]');if(r)r.outerHTML=rowHtml(i);drawSub()}
@@ -418,7 +429,7 @@ function drawPed(){
  if(g==='massa'){var ch={6:1,1:3,3:5};if(ch[w]!==undefined)info='<b>Pedido de '+DN[w]+'</b><span>chega '+DN[ch[w]]+'</span>';else{var nx=[6,1,3].map(function(d){return [(d-w+7)%7,d]}).sort(function(a,b){return a[0]-b[0]})[0][1];info='<b>Hoje não tem pedido</b><span>próximo: '+DN[nx]+'</span>'}}
  else info='<b>Pedido de '+DN[w]+'</b><span>chega '+DN[(w+1)%7]+'</span>';
  var h=(TAB==='pedido'?'<div class="top"><div class="hd"><h1>Pedido</h1><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button></div>':'<div class="top"><div class="ptop"><button class="dots" id="pb" aria-label="Voltar">‹</button><h2>Pedido</h2></div>')+
-  '<div class="stabs"><button class="'+(g==='massa'?'on':'')+'" data-pg="massa">Massa</button><button class="'+(g==='hort'?'on':'')+'" data-pg="hort">Hortifruti</button><button class="'+(g==='ent'?'on':'')+'" data-pg="ent">Entregas</button></div>'+(g==='ent'?'':'<div class="pinf">'+info+'</div>')+'</div>';
+  '<div class="stabs"><button class="'+(g==='massa'?'on':'')+'" data-pg="massa">Massa</button><button class="'+(g==='hort'?'on':'')+'" data-pg="hort">Hortifruti</button><button class="'+(g==='ent'?'on':'')+'" data-pg="ent">Entregas</button></div>'+(g==='ent'?'':'<div class="pinf">'+info+'</div>'+avisoFeriado(g))+'</div>';
  if(g==='ent'){h+='<div class="list" id="entl">'+entHtml()+'</div>';if(TAB==='pedido'){$('#app').innerHTML=h+'<div class="pad"></div>';bindTheme()}else{$('#ped').innerHTML=h;$('#pb').onclick=function(){$('#ped').classList.remove('show');load(home)}}document.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){PG=b.getAttribute('data-pg');drawPed()}});bindEnt();entLoad();return}
  h+='<div class="list"><div class="pdr pdh"><span>Item</span><span>tem</span><span>pedir</span><span>total</span></div>';
  h+=itensPed(g).map(function(x){var q=PO[g][x.prow],v=q===undefined||q===''?'':fmt(q),c=g==='hort'?hc(x):{},tm=temPed(g,x);
