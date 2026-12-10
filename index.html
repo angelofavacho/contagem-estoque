@@ -319,15 +319,16 @@ function entAbre(id,edit){var e=ENTS.find(function(x){return x.id===id});if(!e)r
  if($('#eed'))$('#eed').onclick=function(){entAbre(id,true)};
  document.querySelectorAll('#res [data-k]').forEach(function(inp){inp.onfocus=function(){inp.select()};inp.oninput=function(){var r=ev(inp.value,0),x=e.itens[+inp.getAttribute('data-k')];inp.classList.toggle('pdif',!r.err&&!r.empty&&r.v!==Number(x[1]))}})}
 
-var FERIADOS={'2026-12-24':'Véspera de Natal','2026-12-25':'Natal','2026-12-31':'Véspera de Ano Novo','2027-01-01':'Ano Novo','2027-01-12':'Aniversário de Belém','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-02-10':'Quarta de Cinzas','2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes','2027-05-01':'Dia do Trabalho','2027-05-27':'Corpus Christi','2027-08-15':'Adesão do Pará','2027-09-07':'Independência','2027-10-10':'Círio de Nazaré','2027-10-12':'Nossa Senhora Aparecida','2027-11-02':'Finados','2027-11-15':'Proclamação da República','2027-11-20':'Consciência Negra','2027-12-08':'Nossa Senhora da Conceição','2027-12-24':'Véspera de Natal','2027-12-25':'Natal','2027-12-31':'Véspera de Ano Novo','2028-01-01':'Ano Novo'};
+var FERIADOS={'2026-12-25':'Natal','2027-01-01':'Ano Novo','2027-01-12':'Aniversário de Belém','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-02-10':'Quarta de Cinzas','2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes','2027-05-01':'Dia do Trabalho','2027-05-27':'Corpus Christi','2027-08-15':'Adesão do Pará','2027-09-07':'Independência','2027-10-10':'Círio de Nazaré','2027-10-12':'Nossa Senhora Aparecida','2027-11-02':'Finados','2027-11-15':'Proclamação da República','2027-11-20':'Consciência Negra','2027-12-08':'Nossa Senhora da Conceição','2027-12-25':'Natal','2028-01-01':'Ano Novo'};
 function isoD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function avisoFeriado(g){var h=new Date(),w=h.getDay(),ent,fim;
- if(g==='massa'){var ch={6:1,1:3,3:5},nx={1:3,3:5,5:1};var dw=ch[w]!==undefined?ch[w]:null;if(dw===null){fim=4;ent=-1}else{ent=(dw-w+7)%7;var nd=nx[dw];fim=ent+((nd-dw+7)%7)-1}}
- else{ent=1;fim=2}
- var DN=['dom','seg','ter','qua','qui','sex','sáb'],l=[],noEnt='';
- for(var i=1;i<=fim;i++){var d=new Date(h.getFullYear(),h.getMonth(),h.getDate()+i),f=FERIADOS[isoD(d)];if(!f)continue;var t=f+' ('+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+')';if(i===ent)noEnt=t;l.push(t)}
- if(!l.length)return '';
- return '<div class="fer"><b>Feriado chegando</b>'+(noEnt?'<span>A entrega cai no feriado: '+esc(noEnt)+'. Confirma com o fornecedor se vai vir.</span>':'')+'<span>'+(noEnt&&l.length===1?'':'No período desse pedido: '+esc(l.filter(function(x){return x!==noEnt}).join(', ')||l.join(', '))+'. Pode vender diferente do normal.')+'</span></div>'}
+var FECHADA={'2026-12-24':1,'2026-12-31':1,'2027-12-24':1,'2027-12-31':1};
+function avisoFeriado(g){var h=new Date(),w=h.getDay(),fim;
+ if(g==='massa'){var ch={6:1,1:3,3:5},nx={1:3,3:5,5:1};if(ch[w]===undefined)return '';var dw=ch[w],ent=(dw-w+7)%7;fim=ent+((nx[dw]-dw+7)%7)-1}else fim=2;
+ var DN=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],fer=[],fec=[];
+ for(var i=1;i<=fim;i++){var d=new Date(h.getFullYear(),h.getMonth(),h.getDate()+i),k=isoD(d);if(FECHADA[k])fec.push(DN[d.getDay()]);else if(FERIADOS[k])fer.push(DN[d.getDay()]+' é '+FERIADOS[k])}
+ if(!fer.length)return '';
+ var t=fer.join(', ');t=t.charAt(0).toUpperCase()+t.slice(1);
+ return '<div class="fer"><b>Peça mais '+(g==='massa'?'massa':'hortifruti')+'</b><span>'+esc(t)+' e a loja vende mais.'+(fec.length?' '+esc(fec.join(' e ').replace(/^./,function(c){return c.toUpperCase()}))+' a loja fecha.':'')+'</span></div>'}
 function grouped(){var h='',last=null;LIST.forEach(function(i){var s=D.itens[i].setor;if(s!==last&&!SEC){h+='<div class="sec" data-sec="'+esc(s)+'">'+esc(s)+'</div>';last=s}h+=rowHtml(i)});return h}
 function drawList(){var l=$('#list');if(!l)return;if(D.semana&&DIA>D.semana.k){l.innerHTML=futList();drawSub();return}l.innerHTML=LIST.length?grouped():'<div class="empty">'+(F==='acabando'?'Nada acabando. Preencha o Mínimo na planilha pra usar esse filtro.':'Nenhum item aqui.')+'</div>';drawSub()}
 function updRow(i){var r=document.querySelector('.row[data-i="'+i+'"]');if(r)r.outerHTML=rowHtml(i);drawSub()}
