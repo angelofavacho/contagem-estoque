@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .dx{display:block;font-size:14px;color:var(--mute);min-height:18px}
 #disp{font-size:46px;font-weight:700;text-align:left;line-height:1;display:inline;min-height:0}#du{font-size:17px;color:var(--mute);margin-left:6px}
 .dd{font-size:14px;color:var(--mute);padding-bottom:6px;white-space:nowrap;text-align:right;line-height:1.3}.dd b{color:var(--ink);font-weight:600}
-.kg{grid-template-columns:repeat(4,minmax(0,1fr))!important}.kg .f{background:var(--line)}.kg .nxk{background:var(--ink);color:var(--bg);font-size:16px;font-weight:600}.kg .s{font-size:14px!important}
+.kg{grid-template-columns:repeat(4,minmax(0,1fr))!important}.kg .f{background:var(--line)}.kg .nxk{background:var(--ink);color:var(--bg);font-size:16px;font-weight:600}.kg .s{font-size:14px!important}.kg .w4{grid-column:span 4}
 .ft{display:flex;justify-content:space-between;margin-top:8px}.ft button{font-size:14px;color:var(--mute);padding:8px 2px}
 .pinf{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 2px;font-size:13px;color:var(--mute)}.pinf b{font-size:15px;color:var(--ink);font-weight:600}
 .pdr{display:grid;grid-template-columns:1fr 44px 64px 48px;gap:0 8px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.pdr b{display:block;font-size:16px;font-weight:600}
@@ -113,7 +113,7 @@ body{padding-top:env(safe-area-inset-top)}
  <div class="grab" id="grab"><div class="handle"></div>
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
  <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
- <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="*">×</button><button data-k=",">,</button><button>0</button><button class="f s" data-k="zero">Acabou</button><button class="nxk" data-k="nx">Próximo</button></div>
+ <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="-" aria-label="Menos">−</button><button data-k=",">,</button><button>0</button><button class="f" data-k="*">×</button><button class="f s" data-k="zero">Acabou</button><button class="nxk w4" data-k="nx">Próximo</button></div>
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
 <div class="menu" id="inv"><div class="bk" id="ibk"></div><div class="box" id="invb" style="gap:0"></div></div><div class="menu" id="menu"><div class="bk" id="mbk"></div><div class="box">
@@ -133,7 +133,7 @@ if(dark())setTema(true);
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function est(x){return 'Ontem: '+fmt(x.antes)+(x.antes!==''&&x.antes!==null&&x.un?' '+String(x.un).toLowerCase():'')}
-function fmt(v){if(v===''||v===null||v===undefined)return '—';return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3})}
+function fmt(v){if(v===''||v===null||v===undefined)return '—';return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3,useGrouping:false})}
 function toast(t){var m=$('#toast');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.display='none'},2400)}
 var API='https://script.google.com/macros/s/AKfycbw4BVYedkC9tFdHtJL498Q5a_eQl2NiZn5Od53dj_yM0ZOYJOPzd9IVtD1Vlg-JExCq/exec',KEY='',FILA=[],sending=false;
 try{KEY=localStorage.getItem('contagem_key')||'domhfrf7';FILA=JSON.parse(localStorage.getItem('contagem_fila')||'[]')}catch(e){}
@@ -366,18 +366,21 @@ function options(it,t){
  return[{v:r.v,l:(r.expr?'= ':'')+fmt(r.v)}];
 }
 function draw(){
- var it=D.itens[CUR];if(!it)return;var x=$('#disp'),dx=$('#dx'),r=ev(txt,0),val=null,expr=/[+*]/.test(txt.replace(/^-/,''));
+ var it=D.itens[CUR];if(!it)return;var x=$('#disp'),dx=$('#dx'),r=ev(txt,0),val=null,expr=/[+*-]/.test(txt.replace(/^-/,'')),gr=false;
+ if(!r.err&&!r.empty&&/^[\d+*-]+$/.test(txt)&&String(it.un).toUpperCase()==='KG'&&Number(it.antes)>0&&r.v>20*Number(it.antes)){r={v:r.v/1000,expr:false};gr=true} // v40: digitou em gramas num item de KG, vira kg
  dx.style.color='';dx.textContent='';
  if(!txt){val=it.hoje!==''?Number(it.hoje):null;x.textContent=it.hoje!==''?fmt(it.hoje):'0';x.className='disp ph'+(it.hoje!==''?' tem':'')}
- else if(r.err){x.textContent='…';x.className='disp';dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ');}
- else{val=r.v;x.textContent=fmt(r.v);x.className='disp';if(expr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ')+' =';}
+ else if(r.err){x.textContent='…';x.className='disp';dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ');}
+ else if(r.v<0){x.textContent='…';x.className='disp';dx.style.color='var(--red)';dx.textContent='Não pode ficar negativo'}
+ else{val=r.v;x.textContent=fmt(r.v);x.className='disp';if(expr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+' =';}
  if(txt&&r.err&&/[0-9,]$/.test(txt)){dx.style.color='var(--red)'}
+ if(gr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+' g = '+fmt(val)+' kg';
  $('#du').textContent=unl(it);
  var tem=it.antes!==''&&it.antes!==null&&it.antes!==undefined,dd='';
  if(tem){dd='ontem '+fmt(it.antes);if(val!==null){var d=Math.round((val-Number(it.antes))*1000)/1000;if(d!==0)dd+='<br><b>'+(d>0?'+':'−')+fmt(Math.abs(d))+'</b>'}}
  $('#dd').innerHTML=dd;
  var an=Number(it.antes),wr=!!(txt&&tem&&an>0&&val!==null&&(val>an*2||val<an/2));$('#sheet').classList.toggle('warn',wr);var nk=document.querySelector('#kg [data-k="nx"]');if(nk)nk.textContent=wr?'Confirmar':'Próximo';
- opts=(txt&&!r.err&&!r.empty)?[{v:r.v}]:[];
+ opts=(txt&&!r.err&&!r.empty&&r.v>=0)?[{v:r.v}]:[];
 }
 function put(v){
  var it=D.itens[CUR];if(!it||it.hoje===v)return;var i=CUR;marca(it);delete IGUAL[it.row];it.hoje=v;it.por=v===''?'':ME;updRow(i);
