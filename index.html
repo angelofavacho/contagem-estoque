@@ -107,6 +107,14 @@ body{padding-top:env(safe-area-inset-top)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);padding:4px 0}.tabs button.on{color:var(--ink)}
 .calc .tabs{display:none}
 .pad{height:96px}
+.fcard{text-align:center;padding:36px 8px 20px}.fcard .fico{width:60px;height:60px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:0 auto 12px}.fcard b{display:block;font-size:17px;font-weight:600}.fcard>span{display:block;font-size:14px;color:var(--mute);margin:4px 12px 0}.fcard .zap{width:100%;border:0;margin-top:20px}
+.flk{font-size:14px;color:var(--mute);text-decoration:underline;padding:6px}
+.fld{text-align:center;padding:24px 0}.fld img{display:block;max-width:100%;max-height:46vh;margin:0 auto 18px;border-radius:12px;opacity:.85}.fld .gira{display:inline-block;color:var(--mute)}.fld b{display:block;font-size:16px;font-weight:600;margin-top:6px}.fld span{display:block;font-size:13px;color:var(--mute);margin-top:2px}.fld .zap{border:0;width:100%}
+.ftl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.ftl div{background:var(--soft);border-radius:14px;padding:12px;text-align:center}.ftl b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.ftl span{font-size:13px;color:var(--mute)}.ftl .fta{background:color-mix(in srgb,var(--amb) 14%,var(--bg))}.ftl .fta b{color:var(--amb)}
+.frw{display:flex;align-items:center;gap:10px;min-height:62px;border-bottom:1px solid var(--line);padding:6px 0}.frw .n{flex:1;min-width:0}.frw .n b{display:block;font-size:16px;font-weight:600}.frw .n>span{font-size:13px;color:var(--mute)}.frw .fmo{color:var(--amb)!important;font-weight:500}
+.fcr{height:38px;max-width:96px;border-radius:6px;flex:none;object-fit:cover;background:var(--soft)}.frw .pe{width:72px;flex:none}.fdv .pe{box-shadow:inset 0 0 0 1.5px var(--amb)}
+.fer .echg{border:0}
+
 </style></head><body>
 <div class="wrap" id="app"><div class="load">Carregando…</div></div>
 <div class="sheet" id="sheet"><div class="in">
@@ -117,9 +125,9 @@ body{padding-top:env(safe-area-inset-top)}
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
 <div class="menu" id="inv"><div class="bk" id="ibk"></div><div class="box" id="invb" style="gap:0"></div></div><div class="menu" id="menu"><div class="bk" id="mbk"></div><div class="box">
- <button class="pill dark" id="mPed" style="display:none">Pedido no Zap</button><button class="pill" id="mRes">Resumo de hoje</button><button class="pill" id="mFill">Completar o resto</button><button class="pill" id="mClose" style="display:none">Fechar o dia</button><button class="pill" id="mMe">Trocar quem está contando</button>
+ <button class="pill dark" id="mPed" style="display:none">Pedido no Zap</button><button class="pill" id="mFoto" style="display:none">Tirar foto da folha</button><button class="pill" id="mRes">Resumo de hoje</button><button class="pill" id="mFill">Completar o resto</button><button class="pill" id="mClose" style="display:none">Fechar o dia</button><button class="pill" id="mMe">Trocar quem está contando</button>
 </div></div>
-<div class="page" id="ped"></div><div class="page" id="res"></div>
+<div class="page" id="ped"></div><div class="page" id="fol"></div><div class="page" id="res"></div>
 <div class="menu" id="fm"><div class="bk" id="fbk"></div><div class="box" id="fbox"></div></div>
 <nav class="tabs" id="tabs"><div class="in"><button data-t="contar" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/></svg>Contar</button><button data-t="pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Pedido</button></div></nav>
 <div class="toast" id="toast"></div><div class="net" id="net"></div>
@@ -469,4 +477,56 @@ $('#fbk').onclick=function(){$('#fm').classList.remove('show')};$('#ibk').onclic
 var _oi=openItem,_cs=closeSheet;openItem=function(i){_oi(i);document.body.classList.add('calc')};closeSheet=function(){_cs();document.body.classList.remove('calc')};
 pend=FILA.length;if(!KEY)vKey();else{load(home);envia()}
 if('serviceWorker' in navigator){var _tinha=!!navigator.serviceWorker.controller,_rec=false;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})});navigator.serviceWorker.addEventListener('controllerchange',function(){if(_tinha&&!_rec&&CUR<0){_rec=true;location.reload()}})}
-</script></body></html>
+</script>
+<script>
+// v41: foto da folha de papel (Corte, Geladeiras, Makeline) lida pelo Gemini
+var PAPEL=['Corte','Geladeiras','Makeline'],FSKIP={},FL=null,FIMG={};
+var CAM='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function papel(st){return PAPEL.indexOf(st)>=0}
+function diaRot(){var m=String(D.hoje||'').match(/^(\d+)\/(\d+)/);if(!m)return D.hoje;return (+m[1])+'-'+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m[2]-1]}
+var _drawList=drawList;drawList=function(){_drawList();var b=$('#mFoto');if(b)b.style.display=papel(SEC)?'':'none';var l=$('#list');if(!l||!D)return;var K=D.semana?D.semana.k:-1;
+ if(DIA>=0&&DIA!==K)return;if(!papel(SEC)||Q||F!=='todos'||FSKIP[SEC+D.hoje]||secCount(SEC)[0])return;
+ l.innerHTML='<div class="fcard"><div class="fico">'+CAM.replace(/20/g,'26')+'</div><b>'+esc(SEC)+' ainda não foi contada</b><span>Se o pessoal anotou no papel, tira foto da folha que o app preenche.</span><button class="zap" id="fFoto">'+CAM+'&nbsp;Tirar foto da folha</button><button class="flk" id="fAqui">ou contar aqui mesmo</button></div>';
+ $('#fFoto').onclick=function(){folhaFoto(SEC)};$('#fAqui').onclick=function(){FSKIP[SEC+D.hoje]=1;drawList()}};
+function pegaFoto(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';document.body.appendChild(i);
+ i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(!f)return;var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var M=2000,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.82))};
+  im.onerror=function(){toast('Não consegui abrir essa foto')};im.src=u};i.click()}
+function folhaFoto(sec){pegaFoto(function(u){FL={sec:sec,fotos:[u],res:{},idx:[],all:false};D.itens.forEach(function(x,i){if(x.setor===sec)FL.idx.push(i)});folhaLer(FL.idx)})}
+function folhaMais(){pegaFoto(function(u){FL.fotos.push(u);folhaLer(FL.idx.filter(function(i){return FL.res[i]&&FL.res[i].fora}))})}
+function folhaPg(h){var p=$('#fol');p.innerHTML=h;p.classList.add('show');p.scrollTop=0}
+function folhaLer(idxs){var f=FL.fotos.length-1;
+ folhaPg('<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Lendo a folha</h2></div><div class="list"><div class="fld"><img src="'+FL.fotos[f]+'" alt=""><div class="gira">'+IC.ref+'</div><b>Lendo a coluna '+esc(diaRot())+'</b><span>Leva uns 20 segundos</span></div></div>');
+ var vivo=true;$('#fb').onclick=function(){vivo=false;$('#fol').classList.remove('show')};
+ run('lerFolha',[{setor:FL.sec,dia:diaRot(),itens:idxs.map(function(i){return {n:D.itens[i].item,u:D.itens[i].un}}),fotos:[FL.fotos[f].split(',')[1]]}],function(r){if(!vivo)return;
+  r.forEach(function(o,k){var i=idxs[k];if(o.fora){if(!FL.res[i])FL.res[i]={fora:true};return}var p=folhaNum(o.txt,D.itens[i].un);FL.res[i]={txt:o.txt,v:p,ok:o.ok&&p!==null,motivo:o.motivo,f:f,box:o.box}});folhaTela()},
+  function(e){if(!vivo)return;folhaPg('<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Não deu certo</h2></div><div class="list"><div class="fld"><b>Não consegui ler a folha</b><span>'+esc(e)+'</span><button class="zap" id="fde">Tentar de novo</button></div></div>');$('#fb').onclick=function(){$('#fol').classList.remove('show')};$('#fde').onclick=function(){folhaLer(idxs)}})}
+function folhaNum(t,un){t=String(t||'').trim().replace(/\s/g,'');if(t==='')return null;if(/^[-—–_~]+$/.test(t))return 0;
+ var kg=String(un).toUpperCase()==='KG';if(kg&&/^\d{4}$/.test(t))return Number(t)/1000;t=t.replace(',','.');if(!/^\d*\.?\d+$/.test(t))return null;return Number(t)}
+function folhaDuvida(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora)return '';if(r.v===null||r.v===undefined)return r.txt?'não entendi “'+r.txt+'”':'em branco';if(!r.ok)return r.motivo||'confere';
+ var a=Number(x.antes);if(!r.conf&&x.antes!==''&&x.antes!==null&&a>0&&r.v>0&&(r.v>a*3||r.v<a/3))return 'ontem '+fmt(a)+(unl(x)?' '+unl(x):'');return ''}
+function folhaCrop(i,img){var r=FL.res[i];if(!r||!r.box||r.box.length<4)return;var go=function(im){var W=im.naturalWidth,H=im.naturalHeight,b=r.box,y0=b[0]/1000*H,x0=b[1]/1000*W,y1=b[2]/1000*H,x1=b[3]/1000*W,pw=(x1-x0)*.15,ph=(y1-y0)*.25;
+  x0=Math.max(0,x0-pw);x1=Math.min(W,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(H,y1+ph);var c=document.createElement('canvas'),h=76,w=Math.round(h*(x1-x0)/Math.max(1,y1-y0));c.width=Math.min(w,220);c.height=h;c.getContext('2d').drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);img.src=c.toDataURL('image/jpeg',.8);img.style.display=''};
+ var k=r.f;if(FIMG[k]&&FIMG[k].u===FL.fotos[k]){if(FIMG[k].im.complete)go(FIMG[k].im);else FIMG[k].im.addEventListener('load',function(){go(FIMG[k].im)});return}var im=new Image();FIMG[k]={u:FL.fotos[k],im:im};im.onload=function(){go(im)};im.src=FL.fotos[k]}
+function folhaRow(i){var x=D.itens[i],r=FL.res[i],d=folhaDuvida(i);return '<div class="frw'+(d?' fdv':'')+'"><span class="n"><b>'+esc(x.item)+'</b>'+(d?'<span class="fmo">'+esc(d)+'</span>':'<span>'+esc(unl(x))+'</span>')+'</span><img class="fcr" data-c="'+i+'" alt="" style="display:none"><input class="pe" data-fi="'+i+'" inputmode="decimal" autocomplete="off" value="'+(r.v===null||r.v===undefined?'':fmt(r.v))+'" placeholder="—"></div>'}
+function folhaTela(){var ok=[],dv=[],fo=[];FL.idx.forEach(function(i){var r=FL.res[i];if(!r||r.fora)fo.push(i);else if(folhaDuvida(i))dv.push(i);else ok.push(i)});
+ var nS=FL.idx.filter(function(i){var r=FL.res[i];return r&&!r.fora&&r.v!==null&&r.v!==undefined}).length;
+ var h='<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Folha lida</h2><span class="sub" style="margin:0">'+esc(FL.sec)+', '+esc(diaRot())+'</span></div><div class="list">';
+ h+='<div class="ftl"><div><b>'+ok.length+'</b><span>li certinho</span></div><div class="'+(dv.length?'fta':'')+'"><b>'+dv.length+'</b><span>fiquei em dúvida</span></div></div>';
+ if(fo.length)h+='<div class="fer"><b>'+fo.length+(fo.length>1?' itens não apareceram':' item não apareceu')+' na foto</b><span>'+fo.slice(0,4).map(function(i){return esc(D.itens[i].item)}).join(', ')+(fo.length>4?' e mais '+(fo.length-4):'')+'</span><button class="echg" id="fmais" style="margin-top:8px">'+'Tirar foto do resto</button></div>';
+ if(dv.length)h+='<div class="rh ra">Confere '+(dv.length>1?'esses '+dv.length:'esse')+'</div>'+dv.map(folhaRow).join('');
+ else h+='<div class="rsub">Nenhuma dúvida. Confere se quiser e salva.</div>';
+ if(ok.length)h+=FL.all||!dv.length?'<div class="rh">Li certinho</div>'+ok.map(folhaRow).join(''):'';
+ h+='<button class="zap" id="fsv">Salvar '+(nS===1?'1 item':'os '+nS)+'</button>';
+ if(ok.length&&dv.length)h+='<button class="flk" id="fall" style="display:block;margin:0 auto 18px">'+(FL.all?'esconder os '+ok.length:'ver os '+ok.length+' também')+'</button>';
+ h+='<div class="pad"></div></div>';folhaPg(h);
+ $('#fb').onclick=function(){$('#fol').classList.remove('show')};
+ if($('#fmais'))$('#fmais').onclick=folhaMais;if($('#fall'))$('#fall').onclick=function(){FL.all=!FL.all;var s=$('#fol').scrollTop;folhaTela();$('#fol').scrollTop=s};
+ document.querySelectorAll('#fol [data-c]').forEach(function(im){folhaCrop(+im.getAttribute('data-c'),im)});
+ document.querySelectorAll('#fol [data-fi]').forEach(function(inp){inp.onfocus=function(){inp.select()};inp.oninput=function(){var i=+inp.getAttribute('data-fi'),r=FL.res[i],t=inp.value.trim(),v=t===''?null:Number(t.replace(',','.'));if(t!==''&&isNaN(v)){inp.style.color='var(--red)';return}inp.style.color='';r.v=v;r.ok=true;r.conf=true;r.txt=t;var b=$('#fsv'),n=FL.idx.filter(function(j){var q=FL.res[j];return q&&!q.fora&&q.v!==null&&q.v!==undefined}).length;b.textContent='Salvar '+(n===1?'1 item':'os '+n)}});
+ $('#fsv').onclick=folhaSalva}
+function folhaSalva(){var n=0;FL.idx.forEach(function(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora||r.v===null||r.v===undefined||isNaN(r.v))return;n++;if(x.hoje!==''&&Number(x.hoje)===r.v)return;marca(x);delete IGUAL[x.row];x.hoje=r.v;x.por=ME;enfileira('salvarApp',[x.row,r.v,ME],'r'+x.row)});
+ $('#fol').classList.remove('show');FL=null;home();window.scrollTo(0,0);toast(n+(n===1?' item salvo':' itens salvos'));checaFim()}
+$('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(SEC)};
+</script>
+</body></html>
