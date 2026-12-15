@@ -429,9 +429,9 @@ function draw(){
  var an=Number(it.antes),wr=!!(txt&&tem&&an>0&&val!==null&&(val>an*2||val<an/2));$('#sheet').classList.toggle('warn',wr);var nk=document.querySelector('#kg [data-k="nx"]');if(nk)nk.textContent=wr?'Confirmar':'Próximo';
  opts=(txt&&!r.err&&!r.empty&&r.v>=0)?[{v:r.v}]:[];
  var u=unl(it)?' '+esc(unl(it)):'',meio='',big='',cls='';
- if(!txt){meio=tmA?'ontem '+fmt(it.antes)+u:'';big=it.hoje!==''?fmt(it.hoje):(tmA&&LIMPO!==CUR?fmt(it.antes):'0');cls=it.hoje!==''?'':' ph'}
+ if(!txt){meio='';big=it.hoje!==''?fmt(it.hoje):(tmA&&LIMPO!==CUR?fmt(it.antes):'0');cls=it.hoje!==''?'':' ph'}
  else if(expr){meio=esc(ex(txt))+(gt.g?' g':'')+' =';big=r.err?'…':r.v<0?'<span style="color:var(--red);font-size:16px">dá negativo</span>':fmt(r.v)}
- else{meio=tmA?'ontem '+fmt(it.antes):'';big=!expr&&/^\d+,\d*$/.test(txt)?txt:(r.err||r.v<0?esc(txt):fmt(r.v))}
+ else{meio='';big=!expr&&/^\d+,\d*$/.test(txt)?txt:(r.err||r.v<0?esc(txt):fmt(r.v))}
  $('#cl').innerHTML='<b class="cn">'+esc(it.item)+'</b><span class="cm">'+meio+'</span><span class="cb'+cls+(wr?' cw':'')+'">'+big+'<small>'+u+'</small></span>';
 }
 function put(v){
@@ -456,7 +456,7 @@ function key(k){
  if(fresh&&/^[0-9,]$/.test(k))txt='';
  if(k===','){var tm=txt.split(/[+*-]/).pop();if(tm.indexOf(',')>=0)return;if(tm==='')k='0,'}
  fresh=false;
- if(k==='bk'){if(txt===''){LIMPO=CUR;draw();return}txt=txt.slice(0,-1)}
+ if(k==='bk'){if(txt==='')return;txt=txt.slice(0,-1)}
  else if(k==='c')txt='';
  else if(k==='p'){if(it.pct>1&&/\d$/.test(txt))txt+='p';else{toast(it.pct>1?'Digite o número de pacotes antes':'Esse item não tem pacote definido');return}}
  else txt+=k;
