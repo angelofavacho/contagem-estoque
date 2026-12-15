@@ -306,7 +306,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 
 var BEB_RX=/coca|sprite|fanta|f\. ?(laranja|guaran|uva)|guaran|suco|agua|água|red ?bull|heineken|amstel|lata|refri/i;
 function bebida(x){return /bebida|geladeira/i.test(x.setor)||BEB_RX.test(x.item)}
-function prodTk(n){return norm(n).replace(/\bprocessad[oa]s?\b/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(t){return t&&t!=='s'})}
+var PROD_ALIAS={'molho cheddar':'cheddar','molho de pizza':'molho'};
+function prodTk(n){var z=norm(n).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();z=PROD_ALIAS[z]||z;return z.replace(/\bprocessad[oa]s?\b/g,' ').split(/\s+/).filter(function(t){return t&&t!=='s'&&!/^(de|da|do|e)$/.test(t)})}
 function mesmoProd(a,b){var x=prodTk(a),y=prodTk(b);if(!x.length||x.length!==y.length)return false;return x.every(function(t,k){var u=y[k];return t===u||(t.length>0&&u.indexOf(t)===0)||(u.length>0&&t.indexOf(u)===0)})}
 function temEmOutro(x){if(/^(freezer|estoque|massas)/.test(norm(x.setor)))return null;if(/camara/.test(norm(x.setor))&&!(/^(frango desfiado|frango grelhado|pane romano)$/.test(norm(String(x.item).trim()))||BEB_RX.test(x.item)))return null;var r=null,hort=/^(tomate|cebola|piment|manjeric)/.test(norm(x.item));D.itens.forEach(function(y){if(y===x||y.setor===x.setor)return;if(hort&&!/camara/.test(norm(y.setor)))return;var a=atual(y);if(a>0&&mesmoProd(x.item,y.item)&&(!r||a>atual(r)))r=y});return r}
 function bdj(x,v){var b=/^massa/i.test(x.item)?bandDe(x.item):null;return b?Math.round(Number(v)/b*10)/10:null}
