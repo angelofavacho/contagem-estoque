@@ -317,7 +317,7 @@ function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],aq=[],pm=[],ms=
   if(h===0){if(ta&&a>0&&!(/^(tomate|cebola|piment|manjeric)/.test(norm(x.item))&&!/camara/.test(norm(x.setor)))){if(!temEmOutro(x))ac.push(x)}return}
   var j=K>=0&&!bebida(x)?acabaDia(x,K):-1;if(j>=0){ab.push([x,String(D.semana.dias[j]).split(' ')[0]]);return}if(isLow(x)&&!bebida(x)){ab.push([x,'mín '+fmt(x.min)]);return}
   var mn=Number(x.min);if(x.min!==''&&x.min!==null&&mn>0&&h>=mn&&h<=mn*1.25)pm.push(x);
-  if(ta&&a>0&&(h>a*2||h<a/2)&&!/^massa/i.test(x.item))mu.push(x);});
+});
  var sec=function(t,cl,arr,f){if(!arr.length)return '';var st=function(z){return (z[0]&&z[0].setor!==undefined?z[0]:z).setor},ord=[],g={};arr.forEach(function(z){var k=st(z);if(!g[k]){g[k]=[];ord.push(k)}g[k].push(z)});ord.sort(function(a,b){return D.itens.findIndex(function(y){return y.setor===a})-D.itens.findIndex(function(y){return y.setor===b})});
  var SEM=1;return '<div class="rbx"><div class="rh '+cl+'">'+t+' ('+arr.length+')</div>'+ord.map(function(k){return (ord.length>1||t!=='Massas'?'<div class="rsg">'+esc(setCurto(k))+'</div>':'')+'<div class="rgp">'+g[k].map(f).join('')+'</div>'}).join('')+'</div>'};
  var h='<div class="ptop"><button class="dots" id="rb" aria-label="Fechar">‹</button><h2>'+(falta?'Resumo de hoje':'Contagem pronta')+'</h2><button class="dots" id="rsh" aria-label="Compartilhar" style="margin-left:auto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button></div><div class="list" style="padding-bottom:40px">';
