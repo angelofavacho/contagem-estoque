@@ -249,7 +249,7 @@ function home(){if(!ME)return vQuem();
  })();
  drawList();
 }
-function acabaDia(x,k){if(!x.sem)return -1;for(var j=k+1;j<7;j++)if(x.sem[j]==='acabou')return j;return -1}
+function acabaDia(x,k){if(!x.sem)return -1;var pk=/^(freezer|estoque|c[aâ]mara|massa)/i.test(x.setor||'');for(var j=k+1;j<7;j++)if(pk?pvx(x,j)==='acabou':x.sem[j]==='acabou')return j;return -1}
 function semana(){var S=D.semana;
  if(!S){$('#app').innerHTML='<div class="top"><div class="hd"><h1>Semana</h1></div></div><div class="empty">Atualize a planilha pra ver a semana.</div>';return}
  var k=S.k,sel=DIA<0?k:DIA,ac=[];
