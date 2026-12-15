@@ -395,6 +395,7 @@ function options(it,t){
  }
  return[{v:r.v,l:(r.expr?'= ':'')+fmt(r.v)}];
 }
+var LIMPO=-1;
 function gramasTermo(t,it){if(String(it.un).toUpperCase()!=='KG'||!/[+-]/.test(t.replace(/^-/,'')))return {t:t,g:false};var an=Number(it.antes),g=false;
  var o=t.replace(/(^|[+-])(\d{3,})(?=$|[+-])/g,function(m,op,n){var v=Number(n);if(v>=100&&!(an>0&&v<=an*5)){g=true;return op+String(v/1000).replace('.',',')}return m});return {t:o,g:g}}
 function draw(){
@@ -402,12 +403,10 @@ function draw(){
  if(!r.err&&!r.empty&&/^[\d+*-]+$/.test(txt)&&String(it.un).toUpperCase()==='KG'&&Number(it.antes)>0&&r.v>20*Number(it.antes)){r={v:r.v/1000,expr:false};gr=true} // v40: digitou em gramas num item de KG, vira kg
  dx.style.color='';dx.textContent='';
  var tmA=it.antes!==''&&it.antes!==null&&it.antes!==undefined,ex=function(t){return t.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')};
- if(!txt){val=it.hoje!==''?Number(it.hoje):null;x.textContent=it.hoje!==''?fmt(it.hoje):(tmA?fmt(it.antes):'0');x.className='disp ph'+(it.hoje!==''?' tem':'')}
+ if(!txt){val=it.hoje!==''?Number(it.hoje):null;x.textContent=it.hoje!==''?fmt(it.hoje):(tmA&&LIMPO!==CUR?fmt(it.antes):'0');x.className='disp ph'+(it.hoje!==''?' tem':'')}
  else if(expr){x.textContent=ex(txt)+(gt.g?' g':'');x.className='disp ex';if(r.err){val=null}else if(r.v<0){dx.textContent=''}else{val=r.v;dx.innerHTML='= <b>'+fmt(r.v)+'</b>'+(gt.g?' (gramas)':'')}}
- else if(r.err){x.textContent='…';x.className='disp';dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ');}
- else if(r.v<0){x.textContent='…';x.className='disp';dx.style.color='var(--red)';dx.textContent='Não pode ficar negativo'}
+ else if(r.err||r.v<0){x.textContent=ex(txt);x.className='disp ex'}
  else{val=r.v;x.textContent=!expr&&/^\d+,\d*$/.test(txt)?txt:fmt(r.v);x.className='disp';if(expr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+(gt.g?' (gramas)':'')+' =';}
- if(txt&&r.err&&/[0-9,]$/.test(txt)){dx.style.color='var(--red)'}
  if(gr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+' g = '+fmt(val)+' kg';
  $('#du').textContent=unl(it);
  var tem=it.antes!==''&&it.antes!==null&&it.antes!==undefined,dd='';
@@ -433,11 +432,11 @@ function key(k){
  var it=D.itens[CUR];if(!it)return;
  if(k==='nx'){step(1);return}
  if(k==='zero'){put(0);txt='';fresh=true;step(1,true);return}
- if(fresh&&/^[+*-]$/.test(k)&&txt===''){var bs=it.hoje!==''?it.hoje:it.antes;if(bs!==''&&bs!==null&&bs!==undefined)txt=String(Number(bs)).replace('.',',');else{toast('Sem número de ontem pra subtrair');return}}
+ if(/^[+*-]$/.test(k)&&txt===''){var bs=it.hoje!==''?it.hoje:it.antes;if(bs!==''&&bs!==null&&bs!==undefined)txt=String(Number(bs)).replace('.',',');else{toast('Sem número de ontem pra subtrair');return}}
  if(fresh&&/^[0-9,]$/.test(k))txt='';
  if(k===','){var tm=txt.split(/[+*-]/).pop();if(tm.indexOf(',')>=0)return;if(tm==='')k='0,'}
  fresh=false;
- if(k==='bk')txt=txt.slice(0,-1);
+ if(k==='bk'){if(txt===''){LIMPO=CUR;draw();return}txt=txt.slice(0,-1)}
  else if(k==='c')txt='';
  else if(k==='p'){if(it.pct>1&&/\d$/.test(txt))txt+='p';else{toast(it.pct>1?'Digite o número de pacotes antes':'Esse item não tem pacote definido');return}}
  else txt+=k;
