@@ -124,6 +124,9 @@ body{padding-top:env(safe-area-inset-top)}
 #app .list{padding-bottom:72px}
 #cmpb{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;z-index:20;font-size:14px}#cmpb.show{display:flex}#cmpb span{flex:1}#cmpb button{color:var(--bg);font-weight:700;text-decoration:underline}
 #chk{position:fixed;inset:0;background:var(--bg);z-index:50;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.dl.nt .dv,.dl.nt .dd{display:none}#nota{display:none;flex:1}.dl.nt #nota{display:block}
+#nota .nl{display:flex;justify-content:space-between;font-size:16px;padding:2px 0;font-variant-numeric:tabular-nums}#nota .nl span:first-child{color:var(--mute)}
+#nota .nf{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);margin-top:6px;padding-top:4px;font-variant-numeric:tabular-nums}#nota .nf span:first-child{font-weight:600;font-size:16px}#nota .nf span:last-child{font-size:36px;font-weight:700}#nota .nf small{font-size:15px;color:var(--mute);font-weight:500}#nota .nr{color:var(--red);font-size:18px!important}
 #dots{display:none}.pto small{display:block;font-size:12px;font-weight:500;color:var(--mute);line-height:1.1}.fbi>.fcx{flex:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}.fbq{display:flex;justify-content:space-between;width:100%;padding:10px 14px 8px;font-size:13px;color:var(--mute)}.fbq u{color:var(--ink)}
 
 .fblk{margin:14px 0 6px;border-radius:16px;background:var(--soft);padding:14px}.fblk>b{display:block;font-size:16px;font-weight:600}.fblk>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 0}.fblk .zap{border:0;width:100%;margin:12px 0 4px;height:46px}.fblk .flk{display:block;margin:0 auto}
@@ -137,7 +140,7 @@ body{padding-top:env(safe-area-inset-top)}
 <div class="sheet" id="sheet"><div class="in">
  <div class="grab" id="grab"><div class="handle"></div>
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
- <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
+ <div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span><div id="nota"></div></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
  <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="+">+</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="-" aria-label="Menos">−</button><button data-k=",">,</button><button>0</button><button class="f" data-k="*">×</button><button class="f s" data-k="zero">Acabou</button><button class="nxk w4" data-k="nx">Próximo</button></div>
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
@@ -398,17 +401,24 @@ function options(it,t){
 var LIMPO=-1;
 function gramasTermo(t,it){if(String(it.un).toUpperCase()!=='KG'||!/[+-]/.test(t.replace(/^-/,'')))return {t:t,g:false};var an=Number(it.antes),g=false;
  var o=t.replace(/(^|[+-])(\d{3,})(?=$|[+-])/g,function(m,op,n){var v=Number(n);if(v>=100&&!(an>0&&v<=an*5)){g=true;return op+String(v/1000).replace('.',',')}return m});return {t:o,g:g}}
+function nota(it,t,r){var tk=t.match(/[+*-]?[^+*-]*/g).filter(function(z){return z!==''}),an=Number(it.antes),u=unl(it)?' '+esc(unl(it)):'',kg=String(it.un).toUpperCase()==='KG',h='';
+ tk.forEach(function(z,k){var op=k?z.charAt(0):'',n=k?z.slice(1):z,lb,num=n;
+  if(!k){var b=String(Number(it.hoje!==''?it.hoje:it.antes)).replace('.',',');lb=n===b?(it.hoje!==''?'Já tinha':'Ontem'):'Tinha'}
+  else{lb=op==='+'?'Pôs':op==='-'?'Tirou':'Vezes';var v=Number(n);if(kg&&op!=='*'&&/^\d{3,}$/.test(n)&&v>=100&&!(an>0&&v<=an*5))num=n+' g'}
+  h+='<div class="nl"><span>'+lb+'</span><span>'+(k?(op==='*'?'× ':op==='+'?'+ ':'− '):'')+(num||'…')+(k&&/ g$/.test(num)?'':(op==='*'?'':u))+'</span></div>'});
+ var ok=!r.err&&r.v>=0,lt=tk[tk.length-1]||'',dig=kg&&/^[+-]\d{1,2}$/.test(lt);h+='<div class="nf"><span>Fica</span><span'+(ok||dig?'':' class="nr"')+'>'+(r.err||(r.v<0&&dig)?'…':r.v<0?'dá negativo':fmt(r.v)+'<small>'+u+'</small>')+'</span></div>';
+ $('#nota').innerHTML=h}
 function draw(){
  var it=D.itens[CUR];if(!it)return;var x=$('#disp'),dx=$('#dx'),gt=gramasTermo(txt,it),r=ev(gt.t,0),val=null,expr=/[+*-]/.test(txt.replace(/^-/,'')),gr=false;
  if(!r.err&&!r.empty&&/^[\d+*-]+$/.test(txt)&&String(it.un).toUpperCase()==='KG'&&Number(it.antes)>0&&r.v>20*Number(it.antes)){r={v:r.v/1000,expr:false};gr=true} // v40: digitou em gramas num item de KG, vira kg
  dx.style.color='';dx.textContent='';
  var tmA=it.antes!==''&&it.antes!==null&&it.antes!==undefined,ex=function(t){return t.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')};
  if(!txt){val=it.hoje!==''?Number(it.hoje):null;x.textContent=it.hoje!==''?fmt(it.hoje):(tmA&&LIMPO!==CUR?fmt(it.antes):'0');x.className='disp ph'+(it.hoje!==''?' tem':'')}
- else if(expr){x.textContent=ex(txt)+(gt.g?' g':'');x.className='disp ex';if(r.err){val=null}else if(r.v<0){dx.textContent=''}else{val=r.v;dx.innerHTML='= <b>'+fmt(r.v)+'</b>'+(gt.g?' (gramas)':'')}}
+ else if(expr){x.textContent='';x.className='disp';if(!r.err&&r.v>=0)val=r.v;nota(it,txt,r)}
  else if(r.err||r.v<0){x.textContent=ex(txt);x.className='disp ex'}
  else{val=r.v;x.textContent=!expr&&/^\d+,\d*$/.test(txt)?txt:fmt(r.v);x.className='disp';if(expr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+(gt.g?' (gramas)':'')+' =';}
  if(gr)dx.textContent=txt.replace(/\*/g,' × ').replace(/\+/g,' + ').replace(/-/g,' − ')+' g = '+fmt(val)+' kg';
- $('#du').textContent=unl(it);
+ $('#du').textContent=unl(it);document.querySelector('#sheet .dl').classList.toggle('nt',!!(txt&&expr));
  var tem=it.antes!==''&&it.antes!==null&&it.antes!==undefined,dd='';
  if(tem){dd='ontem '+fmt(it.antes);if(val!==null){var d=Math.round((val-Number(it.antes))*1000)/1000;if(d!==0)dd+='<br><b>'+(d>0?'+':'−')+fmt(Math.abs(d))+'</b>'}}
  $('#dd').innerHTML=dd;
