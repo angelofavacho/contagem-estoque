@@ -52,7 +52,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .fhd,.frow{display:grid;grid-template-columns:1fr 58px 64px;gap:8px;align-items:center}.fhd{font-size:12px;color:var(--mute);padding:10px 0 0}
 .frow{min-height:58px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.frow .n b{display:block;font-size:16px;font-weight:600}.frow .n span{font-size:12px;color:var(--mute)}
 .fc{text-align:right}.fc b{font-size:17px;font-weight:600}.fc small{display:block;font-size:11px;color:var(--mute);margin-top:-1px}.fc .fo{color:var(--mute)}.fc .fz{color:var(--red)}
-.fsec{font-size:13px;font-weight:600;color:var(--mute);padding:14px 0 2px}.fzs{color:var(--red)}
+.fsec{font-size:16px;font-weight:700;color:var(--ink);padding:22px 0 0}.fsec.fzs{color:var(--red)}.fsub{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 0 2px;border-bottom:1px solid var(--line)}.fzs{color:var(--red)}
 .erow{display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--line);width:100%;text-align:left}.erow .n{flex:1}.erow .n b{display:block;font-size:16px;font-weight:600}.erow .n span{font-size:13px;color:var(--mute)}
 .echg{padding:8px 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}.echev{font-size:22px;color:var(--mute)}.pdif{color:var(--red)!important}
 .fer{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--amb) 13%,var(--bg));font-size:13px;line-height:1.4}.fer b{display:block;color:var(--amb);font-weight:600;margin-bottom:2px}.fer span{display:block;color:var(--ink)}.fer span:empty{display:none}
@@ -356,13 +356,14 @@ function futList(){var K=D.semana.k,dn=['Sexta','Sábado','Domingo','Segunda','T
  var hj=function(x){var v=x.hoje!==''?x.hoje:x.antes;return v===''||v===null||v===undefined?'—':fmt(v)};
  var row=function(i,c){var x=D.itens[i],v=x.sem?x.sem[DIA]:'',fv=c==='z'||c==='zz'?'<b class="fz">0</b>':(c==='o'?'<b class="fo">'+fmt(v)+'</b>':'<b class="fo">—</b>'),u=esc(unl(x));
   var ad='';if(c==='z')for(var q=K+1;q<=DIA;q++)if(x.sem&&x.sem[q]==='acabou'){ad='acaba '+String(D.semana.dias[q]).split(' ')[0];break}
-  var sb=[SEC?'':setCurto(x.setor),ad].filter(Boolean).join(', ');sb=sb?sb[0].toUpperCase()+sb.slice(1):'';
+  var sb=[ad].filter(Boolean).join(', ');sb=sb?sb[0].toUpperCase()+sb.slice(1):'';
   return '<div class="frow"><span class="n"><b>'+esc(x.item)+'</b>'+(sb?'<span>'+esc(sb)+'</span>':'')+'</span><span class="fc"><b>'+hj(x)+'</b><small>'+u+'</small></span><span class="fc">'+fv+'<small>'+u+'</small></span></div>'};
+ var grp=function(a,c){if(SEC)return a.map(function(i){return row(i,c)}).join('');var h='',ss=[];a.forEach(function(i){var st=D.itens[i].setor;if(ss.indexOf(st)<0)ss.push(st)});ss.forEach(function(st){h+='<div class="fsub">'+esc(setCurto(st))+'</div>'+a.filter(function(i){return D.itens[i].setor===st}).map(function(i){return row(i,c)}).join('')});return h};
  var h='<div class="fhd"><span></span><span class="fc">Hoje</span><span class="fc">'+dn+'</span></div>';
- if(zz.length)h+='<div class="fsec fzs">Já zerado</div>'+zz.map(function(i){return row(i,'zz')}).join('');
- if(z.length)h+='<div class="fsec fzs">Zera até '+dn.toLowerCase()+'</div>'+z.map(function(i){return row(i,'z')}).join('');
- if(o.length)h+='<div class="fsec">Deve sobrar</div>'+o.map(function(i){return row(i,'o')}).join('');
- if(n.length)h+='<div class="fsec">Sem previsão</div>'+n.map(function(i){return row(i,'n')}).join('');
+ if(zz.length)h+='<div class="fsec fzs">Já zerado</div>'+grp(zz,'zz');
+ if(z.length)h+='<div class="fsec fzs">Zera até '+dn.toLowerCase()+'</div>'+grp(z,'z');
+ if(o.length)h+='<div class="fsec">Deve sobrar</div>'+grp(o,'o');
+ if(n.length)h+='<div class="fsec">Sem previsão</div>'+grp(n,'n');
  return h||'<div class="empty">Nenhum item aqui.</div>'}
 
 var ENTS=[];try{ENTS=JSON.parse(localStorage.getItem('contagem_ent')||'[]')}catch(e){ENTS=[]}
