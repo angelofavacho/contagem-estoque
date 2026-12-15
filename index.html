@@ -134,7 +134,7 @@ body{padding-top:env(safe-area-inset-top)}
 .sheet .kg{grid-template-columns:repeat(4,minmax(0,1fr))!important}.sheet .kg button{height:clamp(40px,5.6vh,48px)}.sheet .kg .nxk{grid-column:auto}
 .clb{display:none}.calc #app .top>*{display:none!important}.calc #app .top .clb{display:block!important;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);padding:2px 0 0}.calc #app .top{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:8px}
 .calc .row.cur{background:var(--ink)!important;color:var(--bg)}.calc .row.cur b,.calc .row.cur .v{color:var(--bg)!important}.calc .row.cur .n span,.calc .row.cur small,.calc .row.cur .rt span{color:var(--bg)!important;opacity:.75}.calc .row.cur .bt,.calc .row.cur svg{color:var(--bg);border-color:var(--bg)}
-#dots{display:none}.pto small{display:block;font-size:12px;font-weight:500;color:var(--mute);line-height:1.1}.fbi>.fcx{flex:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}.fbq{display:flex;justify-content:space-between;width:100%;padding:10px 14px 8px;font-size:13px;color:var(--mute)}.fbq u{color:var(--ink)}
+.sheet .in{position:relative}.x2{position:absolute;top:6px;right:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}.cl,#nota2{margin-top:14px!important}#dots{display:none}.pto small{display:block;font-size:12px;font-weight:500;color:var(--mute);line-height:1.1}.fbi>.fcx{flex:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}.fbq{display:flex;justify-content:space-between;width:100%;padding:10px 14px 8px;font-size:13px;color:var(--mute)}.fbq u{color:var(--ink)}
 
 .fblk{margin:14px 0 6px;border-radius:16px;background:var(--soft);padding:14px}.fblk>b{display:block;font-size:16px;font-weight:600}.fblk>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 0}.fblk .zap{border:0;width:100%;margin:12px 0 4px;height:46px}.fblk .flk{display:block;margin:0 auto}
 .fchp{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.fchp span{font-size:12px;font-weight:600;background:var(--bg);border-radius:99px;padding:4px 10px}
@@ -147,7 +147,7 @@ body{padding-top:env(safe-area-inset-top)}
 <div class="sheet" id="sheet"><div class="in">
  <div class="grab" id="grab"><div class="handle"></div>
   <div class="sh"><div class="n"><b id="sn"></b><span id="ss"></span></div><button class="x" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
- <div class="cl" id="cl"></div><div id="nota2" style="display:none"></div><div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span><div id="nota"></div></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
+ <button class="x2" id="sx2" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cl" id="cl"></div><div id="nota2" style="display:none"></div><div class="dl"><div class="dv"><span class="dx" id="dx"></span><span class="disp" id="disp"></span><small id="du"></small></div><span class="dd" id="dd"></span><div id="nota"></div></div><div class="dw">Bem diferente de ontem. Tá certo?</div>
  <div class="kg" id="kg"><button>7</button><button>8</button><button>9</button><button class="f" data-k="bk" aria-label="Apagar">⌫</button><button>4</button><button>5</button><button>6</button><button class="f" data-k="-" aria-label="Menos">−</button><button>1</button><button>2</button><button>3</button><button class="f" data-k="+">+</button><button data-k=",">,</button><button>0</button><button class="f s" data-k="zero">Acabou</button><button class="nxk" data-k="ok">OK</button></div>
  <div class="ft"><button id="pv">‹ Anterior</button><button id="ig">Igual a ontem</button></div>
 </div></div>
@@ -469,7 +469,7 @@ function key(k){
 }
 $('#kg').onclick=function(e){var b=e.target.closest('button');if(b)key(b.getAttribute('data-k')||b.textContent)};
 $('#pv').onclick=function(){step(-1)};$('#ig').onclick=function(){var it=D.itens[CUR];if(!it)return;if(it.antes===''||it.antes===null||it.antes===undefined){toast('Sem contagem de ontem');return}txt='';fresh=true;put(Number(it.antes));IGUAL[it.row]=1;updRow(CUR);step(1,true)};
-$('#sx').onclick=function(){closeSheet()};
+$('#sx').onclick=function(){closeSheet()};$('#sx2').onclick=function(){closeSheet()};
 (function(){var g=$('#grab'),sh=$('#sheet'),y0=null,dy=0;
  g.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
  g.addEventListener('touchmove',function(e){if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+dy+'px)'},{passive:true});
