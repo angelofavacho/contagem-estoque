@@ -315,7 +315,7 @@ function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],aq=[],pm=[],fal
   if(h===0){if(ta&&a>0){if(!temEmOutro(x))ac.push(x)}return}
   var j=K>=0&&!bebida(x)?acabaDia(x,K):-1;if(j>=0){ab.push([x,String(D.semana.dias[j]).split(' ')[0]]);return}if(isLow(x)&&!bebida(x)){ab.push([x,'mín '+fmt(x.min)]);return}
   var mn=Number(x.min);if(x.min!==''&&x.min!==null&&mn>0&&h>=mn&&h<=mn*1.25)pm.push(x);
-  if(ta&&a>0&&(h>a*2||h<a/2))mu.push(x);});
+  if(ta&&a>0&&(h>a*2||h<a/2)&&!/^massa/i.test(x.item))mu.push(x);});
  var sec=function(t,cl,arr,f){return arr.length?'<div class="rh '+cl+'">'+t+' ('+arr.length+')</div>'+arr.map(f).join(''):''};
  var h='<div class="ptop"><button class="dots" id="rb" aria-label="Fechar">‹</button><h2>'+(falta?'Resumo de hoje':'Contagem pronta')+'</h2></div><div class="list" style="padding-bottom:40px">';
  var LJ=D.loja||{},dl=LJ.dia?new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)):new Date(),nd=dl.getDate();
