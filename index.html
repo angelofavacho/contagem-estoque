@@ -355,7 +355,9 @@ function futList(){var K=D.semana.k,dn=['Sexta','Sábado','Domingo','Segunda','T
  LIST.forEach(function(i){var x=D.itens[i],zer=false;for(var j=K+1;j<=DIA;j++)if(x.sem&&x.sem[j]==='acabou')zer=true;var v=x.sem?x.sem[DIA]:'';if(zer)z.push(i);else if(v!==''&&v!==null&&v!==undefined&&v!=='fechada')o.push(i);else n.push(i)});
  var hj=function(x){var v=x.hoje!==''?x.hoje:x.antes;return v===''||v===null||v===undefined?'—':fmt(v)};
  var row=function(i,c){var x=D.itens[i],v=x.sem?x.sem[DIA]:'',fv=c==='z'?'<b class="fz">0</b>':(c==='o'?'<b class="fo">'+fmt(v)+'</b>':'<b class="fo">—</b>'),u=esc(unl(x));
-  return '<div class="frow"><span class="n"><b>'+esc(x.item)+'</b>'+(SEC?'':'<span>'+esc(setCurto(x.setor))+'</span>')+'</span><span class="fc"><b>'+hj(x)+'</b><small>'+u+'</small></span><span class="fc">'+fv+'<small>'+u+'</small></span></div>'};
+  var ad='';if(c==='z')for(var q=K+1;q<=DIA;q++)if(x.sem&&x.sem[q]==='acabou'){ad='acaba '+String(D.semana.dias[q]).split(' ')[0];break}
+  var sb=[SEC?'':setCurto(x.setor),ad].filter(Boolean).join(', ');sb=sb?sb[0].toUpperCase()+sb.slice(1):'';
+  return '<div class="frow"><span class="n"><b>'+esc(x.item)+'</b>'+(sb?'<span>'+esc(sb)+'</span>':'')+'</span><span class="fc"><b>'+hj(x)+'</b><small>'+u+'</small></span><span class="fc">'+fv+'<small>'+u+'</small></span></div>'};
  var h='<div class="fhd"><span></span><span class="fc">Hoje</span><span class="fc">'+dn+'</span></div>';
  if(z.length)h+='<div class="fsec fzs">Zera até '+dn.toLowerCase()+'</div>'+z.map(function(i){return row(i,'z')}).join('');
  if(o.length)h+='<div class="fsec">Deve sobrar</div>'+o.map(function(i){return row(i,'o')}).join('');
