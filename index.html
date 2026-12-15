@@ -274,7 +274,7 @@ function setList(){var o=[];D.itens.forEach(function(x){if(o.indexOf(x.setor)<0)
 var IGUAL={},UNDOS={};function undoLoad(){try{var o=JSON.parse(localStorage.getItem('contagem_undo')||'{}');UNDOS=o.d===(D&&D.hoje)?o.u:{}}catch(e){UNDOS={}}}function undoSave(){try{localStorage.setItem('contagem_undo',JSON.stringify({d:D.hoje,u:UNDOS}))}catch(e){}}function marca(x){if(!(x.row in UNDOS))UNDOS[x.row]={prev:x.hoje,prevPor:x.por};undoSave()}
 function unl(x){return x.un?String(x.un).toLowerCase():''}
 function antesTxt(x){var tem=x.antes!==''&&x.antes!==null&&x.antes!==undefined;if(!tem)return 'Ontem —';var t='Ontem '+fmt(x.antes)+(unl(x)?' '+esc(unl(x)):'');if(x.hoje!==''){var d=Math.round((Number(x.hoje)-Number(x.antes))*1000)/1000;if(d!==0)t+=' ('+(d>0?'+':'−')+fmt(Math.abs(d))+')'}return t}
-function aviso(x){if(atual(x)===0)return '<span class="aw" style="color:var(--red)">acabou</span>';if(isLow(x))return '<span class="aw" style="color:var(--red)">acabando</span>';var k=D.semana?D.semana.k:-1,j=k>=0?acabaDia(x,k):-1;if(j>=0)return '<span class="aw" style="color:var(--amb)">acaba '+esc(String(D.semana.dias[j]).split(/[ ,]/)[0].toLowerCase())+'</span>';return ''}
+function aviso(x){if(atual(x)===0)return temEmOutro(x)?'<span class="aw" style="color:var(--mute)">só aqui</span>':'<span class="aw" style="color:var(--red)">acabou</span>';if(isLow(x))return '<span class="aw" style="color:var(--red)">acabando</span>';var k=D.semana?D.semana.k:-1,j=k>=0?acabaDia(x,k):-1;if(j>=0)return '<span class="aw" style="color:var(--amb)">acaba '+esc(String(D.semana.dias[j]).split(/[ ,]/)[0].toLowerCase())+'</span>';return ''}
 function rowHoje(i){var x=D.itens[i],c=x.hoje!=='',tem=x.antes!==''&&x.antes!==null&&x.antes!==undefined,ig=c&&IGUAL[x.row]&&Number(x.hoje)===Number(x.antes);
  var bt=c?'<span class="bt ok" data-b="'+i+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'<span class="bt'+(tem?'':' off')+'" data-b="'+i+'" aria-label="Igual a antes"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg></span>';
  var un_=(x.row in UNDOS)&&String(UNDOS[x.row].prev)!==String(x.hoje)?'<span class="undo aw" data-u="'+i+'">desfazer</span>':'';var sub=ig?'Igual a ontem':antesTxt(x);
@@ -306,9 +306,12 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 
 var BEB_RX=/coca|sprite|fanta|f\. ?(laranja|guaran|uva)|guaran|suco|agua|água|red ?bull|heineken|amstel|lata|refri/i;
 function bebida(x){return /bebida|geladeira/i.test(x.setor)||BEB_RX.test(x.item)}
-function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],falta=0,nm=function(x){var dup=D.itens.filter(function(y){return chave(y.item)===chave(x.item)}).length>1;return esc(x.item)+(dup?' <i>'+esc(setCurto(x.setor))+'</i>':'')};
+function prodTk(n){return norm(n).replace(/\bprocessad[oa]s?\b/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(t){return t.length>1})}
+function mesmoProd(a,b){var x=prodTk(a),y=prodTk(b);if(!x.length||!y.length)return false;var c=x.length<=y.length?x:y,l=c===x?y:x;return c.every(function(t){return l.some(function(u){return u.indexOf(t)===0||t.indexOf(u)===0})})}
+function temEmOutro(x){var r=null;D.itens.forEach(function(y){if(y===x||y.setor===x.setor)return;var a=atual(y);if(a>0&&mesmoProd(x.item,y.item)&&(!r||a>atual(r)))r=y});return r}
+function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],aq=[],falta=0,nm=function(x){var dup=D.itens.filter(function(y){return chave(y.item)===chave(x.item)}).length>1;return esc(x.item)+(dup?' <i>'+esc(setCurto(x.setor))+'</i>':'')};
  D.itens.forEach(function(x){if(x.hoje===''){falta++;return}var h=Number(x.hoje),a=Number(x.antes),ta=x.antes!==''&&x.antes!==null&&x.antes!==undefined;
-  if(h===0){if(ta&&a>0)ac.push(x);return}
+  if(h===0){if(ta&&a>0){if(temEmOutro(x))aq.push(x);else ac.push(x)}return}
   var j=K>=0&&!bebida(x)?acabaDia(x,K):-1;if(j>=0){ab.push([x,String(D.semana.dias[j]).split(' ')[0]]);return}if(isLow(x)&&!bebida(x)){ab.push([x,'mín '+fmt(x.min)]);return}
   if(ta&&a>0&&(h>a*2||h<a/2))mu.push(x);});
  var sec=function(t,cl,arr,f){return arr.length?'<div class="rh '+cl+'">'+t+' ('+arr.length+')</div>'+arr.map(f).join(''):''};
@@ -316,9 +319,10 @@ function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],falta=0,nm=func
  var LJ=D.loja||{},dl=LJ.dia?new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)):new Date(),nd=dl.getDate();
  h+='<div class="rsub">'+esc(dl.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+(falta?'<br><b>Faltam '+falta+' itens</b>':'')+'</div>';
  h+=sec('Acabou','rr',ac,function(x){return '<div class="rl"><span>'+nm(x)+'</span><span class="rr">0</span></div>'});
+ h+=sec('Acabou só aqui, tem no estoque','',aq,function(x){var o=temEmOutro(x);return '<div class="rl"><span>'+nm(x)+'</span><span class="rn">'+fmt(atual(o))+(unl(o)?' '+esc(unl(o)):'')+' em '+esc(setCurto(o.setor))+'</span></div>'});
  h+=sec('Acaba antes do caminhão','ra',ab,function(p){return '<div class="rl"><span>'+nm(p[0])+'</span><span class="ra">'+fmt(p[0].hoje)+(unl(p[0])?' '+esc(unl(p[0])):'')+', '+(/^mín/.test(p[1])?esc(p[1]):'acaba '+esc(p[1]))+'</span></div>'});
  h+=sec('Mudou muito','',mu,function(x){return '<div class="rl"><span>'+nm(x)+'</span><span class="rn">'+fmt(x.antes)+' → '+fmt(x.hoje)+' '+esc(unl(x))+'</span></div>'});
- if(!ac.length&&!ab.length&&!mu.length)h+='<p class="rsub" style="padding-top:20px">Nada fora do normal.</p>';
+ if(!ac.length&&!ab.length&&!mu.length&&!aq.length)h+='<p class="rsub" style="padding-top:20px">Nada fora do normal.</p>';
  if(LJ.atrasado)h+='<div class="alrt amb" style="margin-top:22px">O dia '+nd+' ainda está aberto (fecha sozinho às '+(LJ.vira||10)+'h)</div><button class="pill dark" id="rfd" style="width:100%;margin-top:10px">Fechar o dia '+nd+'</button><button class="pill" id="rok" style="width:100%;margin-top:10px">Voltar</button></div>';
  else h+='<button class="pill dark" id="rok" style="width:100%;margin-top:22px">Fechar</button></div>';
  $('#res').innerHTML=h;$('#res').classList.add('show');$('#res').scrollTop=0;
