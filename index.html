@@ -857,8 +857,7 @@ function maisHtml(){var K=D.semana?D.semana.k:-1,pf=fCount(PAPEL),CHV='<svg view
  var LJ=D.loja||{},dl=LJ.dia?new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)):new Date(),nm=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],ms=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
  return '<div class="top"><div class="hd"><h1>Mais</h1><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button></div><div class="msub">'+nm[dl.getDay()]+', '+dl.getDate()+' de '+ms[dl.getMonth()]+'</div></div><div class="mlist">'+
  '<div class="mg">Pedidos</div>'+r('mMas',ICN.tray,'Pedido de massa','','#b85c00')+r('mHor',ICN.leaf,'Hortifruti','','#1a8a4a')+r('mEnt',ICN.truck,'Entregas','','#3a6fd8')+
- '<div class="mg">Ver</div>'+r('mRes',FIR,'Resumo do dia','','#d33')+r('mSem',ICN.cal,'Semana','uso de 1, 2 ou 3 semanas','#0a8a8a')+r('mPrv',IC_PV,'Previsão',K>=0&&K<6?'até '+String(D.semana.dias[6]).split(' ')[0]:'','#c77700')+
- '<div class="mg">Folha de papel</div>'+r('mFot',CAM,'Foto da folha',pf[0]+' de '+pf[1]+' do papel contados','#7a4fd0')+'</div><div class="pad"></div>'}
+ '<div class="mg">Ver</div>'+r('mRes',FIR,'Resumo do dia','','#d33')+r('mSem',ICN.cal,'Semana','uso de 1, 2 ou 3 semanas','#0a8a8a')+r('mPrv',IC_PV,'Previsão',K>=0&&K<6?'até '+String(D.semana.dias[6]).split(' ')[0]:'','#c77700')+'</div><div class="pad"></div>'}
 function maisDraw(){$('#app').innerHTML=maisHtml();bindTheme();var on=function(id,f){var b=$('#'+id);if(b)b.onclick=f};
  var vai=function(t,f){return function(){closeSheet();TAB=t;f();home();window.scrollTo(0,0)}},K=D.semana?D.semana.k:-1;
  on('mMas',vai('pedido',function(){PG='massa'}));on('mHor',vai('pedido',function(){PG='hort'}));on('mEnt',vai('pedido',function(){PG='ent'}));
