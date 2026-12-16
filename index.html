@@ -879,5 +879,18 @@ var _homeMais=home;home=function(){if(D&&ME&&TAB==='mais'){document.querySelecto
 var _drawPedV=drawPed;drawPed=function(){_drawPedV.apply(this,arguments);var v=$('#pvolta');if(v)v.onclick=function(){TAB='mais';try{localStorage.setItem('contagem_aba','mais')}catch(_){}home();window.scrollTo(0,0)}};
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs [data-t="contar"]');if(b&&VIEW!=='dia'){VIEW='dia';try{localStorage.setItem('contagem_view','dia')}catch(_){}}},true);
+// resumo de outro dia (botao com o dia no topo do resumo)
+var RESD=null;
+var _resumoD=resumo;resumo=function(){_resumoD.apply(this,arguments);resChip()};
+function resLabel(j){var K=D.semana.k,nm=['Sexta','Sábado','Domingo','Segunda','Terça','Quarta','Quinta'],n=String(D.semana.dias[j]||'').split(' ')[1]||'';if(j===K)return 'Hoje';if(j===K-1)return 'Ontem, '+nm[j].slice(0,3).toLowerCase()+' '+n;return nm[j].slice(0,3)+' '+n}
+function resChip(){var t=$('#res .ptop h2');if(!t||!D.semana)return;['#rb','#rok'].forEach(function(q){var b=$(q);if(b)b.addEventListener('click',function(){RESD=null})});var K=D.semana.k,j=RESD===null?K:RESD;t.textContent='Resumo';var c=document.createElement('button');c.className='dchip';c.id='rchip';c.style.marginLeft='auto';c.innerHTML=esc(resLabel(j))+IC_DN;t.parentNode.insertBefore(c,t.nextSibling);var sh=$('#rsh');if(sh)sh.style.marginLeft='0';
+ c.onclick=function(e){e.stopPropagation();var nm=['Sexta','Sábado','Domingo','Segunda','Terça','Quarta','Quinta'],m=document.createElement('div');m.id='dpop';var h='';for(var q=K;q>=0;q--){var st=dpStatus(q),n=String(D.semana.dias[q]).split(' ')[1]||'';h+='<button data-rj="'+q+'" class="'+(q===j?'on':'')+'"><span>'+nm[q]+' '+esc(n)+(q===K?', hoje':'')+'</span><small class="'+st[1]+'">'+st[0]+'</small></button>'}
+  m.innerHTML='<div class="dpd"></div><div class="dpb" style="right:16px;z-index:60">'+h+'</div>';m.style.zIndex=60;document.body.appendChild(m);m.querySelector('.dpd').onclick=dpFecha;m.querySelectorAll('[data-rj]').forEach(function(b){b.onclick=function(){dpFecha();resumoDe(+b.getAttribute('data-rj'))}})}}
+function resumoDe(j){var K=D.semana.k;if(j===K){RESD=null;return resumo()}
+ var oi=D.itens,os=D.semana,ol=D.loja,dl=ol&&ol.dia?new Date(+ol.dia.slice(0,4),+ol.dia.slice(5,7)-1,+ol.dia.slice(8,10)):new Date();dl.setDate(dl.getDate()-(K-j));
+ var iso=dl.getFullYear()+'-'+String(dl.getMonth()+1).padStart(2,'0')+'-'+String(dl.getDate()).padStart(2,'0');
+ D.itens=oi.map(function(x){var sm=x.sem||[];return Object.assign({},x,{hoje:sm[j]===undefined||sm[j]===null?'':sm[j],antes:j>0?(sm[j-1]===undefined?'':sm[j-1]):x.antes})});
+ D.semana=Object.assign({},os,{k:j});D.loja=Object.assign({},ol||{},{dia:iso,atrasado:false});RESD=j;
+ try{_resumoD()}finally{D.itens=oi;D.semana=os;D.loja=ol}resChip()}
 </script>
 </body></html>
