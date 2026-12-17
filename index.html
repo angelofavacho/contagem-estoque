@@ -753,9 +753,9 @@ function wkSwipe(){var w=document.querySelector('#app .wk');if(!w||w._sw)return;
 var CMP_FORA=/^(frango desfiado|frango grelhado|pane romano|cebola|piment[aã]o|tomate|manjeric[aã]o)$/i,CMPU=null;
 function cmpZero(x){return PAPEL.indexOf(x.setor)>=0||(/c[aâ]mara/i.test(x.setor)&&(CMP_FORA.test(String(x.item).trim())||BEB_RX.test(x.item)))}
 function completarDia(){var cp=[],ze=[];D.itens.forEach(function(x){if(x.hoje!=='')return;if(cmpZero(x))ze.push(x);else if(x.antes!==''&&x.antes!==null&&x.antes!==undefined)cp.push(x)});
- if(!cp.length&&!ze.length)return toast('Nada pra completar');
- if(!confirm('Completar '+cp.length+' itens com a contagem de '+ont()+'?'+(ze.length?' '+ze.length+' ficam com 0 (câmara fria, Corte, Geladeiras e Makeline).':'')))return;
- CMPU=[];cp.concat(ze).forEach(function(x){var v=ze.indexOf(x)>=0?0:Number(x.antes);CMPU.push(x.row);x.hoje=v;x.por=ME;enfileira('salvarApp',[x.row,v,ME],'r'+x.row)});
+ if(!cp.length)return toast(ze.length?'Só falta o que vem da folha ('+ze.length+' itens). Tira a foto da folha.':'Nada pra completar');
+ if(!confirm('Completar '+cp.length+' itens com a contagem de '+ont()+'?'+(ze.length?' Os '+ze.length+' da folha (Corte, Geladeiras, Makeline e parte da Câmara fria) continuam pra contar.':'')))return;
+ CMPU=[];cp.forEach(function(x){var v=Number(x.antes);CMPU.push(x.row);x.hoje=v;x.por=ME;enfileira('salvarApp',[x.row,v,ME],'r'+x.row)});
  home();checaFim();cmpBar()}
 function cmpBar(){var b=$('#cmpb');if(!b){b=document.createElement('div');b.id='cmpb';document.body.appendChild(b)}
  b.innerHTML='<span>'+CMPU.length+' itens completados</span><button id="cmpd">Desfazer</button>';b.className='show';clearTimeout(cmpBar.t);cmpBar.t=setTimeout(function(){b.className=''},10000);
