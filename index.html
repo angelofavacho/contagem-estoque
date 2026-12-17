@@ -639,7 +639,7 @@ var _drawList=drawList;drawList=function(){if(FMAO!==null&&FMAO!==SEC)FMAO=null;
  if(papel(SEC)){if(!fMao()&&!secCount(SEC)[0])l.innerHTML='<div class="fcard"><div class="fico">'+CAM.replace(/20/g,'26')+'</div><b>'+esc(SEC)+' ainda não foi contada</b><span>Se o pessoal anotou no papel, tira foto da folha que o app preenche.</span><button class="zap" id="fFoto">'+CAM+'&nbsp;Tirar foto da folha</button><button class="flk" id="fAqui">ou contar aqui mesmo</button></div>';
   else l.insertAdjacentHTML('afterbegin',fFaixa([SEC]))}
  var secs=SEC?[SEC]:PAPEL;
- if($('#fFoto'))$('#fFoto').onclick=function(){folhaFoto(secs)};if($('#fUsar'))$('#fUsar').onclick=function(){folhaFoto(secs)};if($('#fAqui'))$('#fAqui').onclick=function(){fSetMao();drawList()}};
+ if($('#fFoto'))$('#fFoto').onclick=function(){folhaFoto(PAPEL)};if($('#fUsar'))$('#fUsar').onclick=function(){folhaFoto(PAPEL)};if($('#fAqui'))$('#fAqui').onclick=function(){fSetMao();drawList()}};
 function pegaFoto(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);
  i.onchange=function(){var fs=[].slice.call(i.files||[]);i.remove();if(!fs.length)return;var out=[],k=0;var um=function(){if(k>=fs.length){if(out.length)cb(out);return}var f=fs[k++],u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var M=2000,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);out.push(c.toDataURL('image/jpeg',.82));um()};
@@ -680,7 +680,7 @@ function folhaTela(){var ok=[],dv=[],fo=[];FL.idx.forEach(function(i){var r=FL.r
  $('#fsv').onclick=folhaSalva}
 function folhaSalva(){var n=0;FL.idx.forEach(function(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora||r.v===null||r.v===undefined||isNaN(r.v))return;n++;if(x.hoje!==''&&Number(x.hoje)===r.v)return;marca(x);delete IGUAL[x.row];x.hoje=r.v;x.por=ME;enfileira('salvarApp',[x.row,r.v,ME],'r'+x.row)});
  $('#fol').classList.remove('show');FL=null;home();window.scrollTo(0,0);toast(n+(n===1?' item salvo':' itens salvos'));checaFim()}
-$('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(SEC?[SEC]:PAPEL)};
+$('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(PAPEL)};
 </script>
 <script>
 // v44: botao flutuante com Dia (completar, fechar) e Robos no PC
@@ -707,7 +707,7 @@ function fabDesenha(){if(fabOutro()){var j=DIA,lb=String(D.semana.dias[j]);$('#f
  var ri=roboTxt('inventario'),rs=roboTxt('saida');
  var pf=fCount(PAPEL);$('#fabx').innerHTML='<div class="fbh">Dia '+nd+'</div>'+it('fFot',CAM,'Tirar foto da folha',pf[0]+' de '+pf[1]+' do papel contados','')+it('fComp',FI.chk,'Completar o dia',falta?falta+' faltando':'tudo contado',falta?'am':'')+'<div class="fbl"></div><div class="fbh">Robôs no PC</div>'+it('fInv',FI.rob,'Lançar inventário',ri[1],ri[0],ri[2],cx('inventario'))+it('fSai',FI.sai,'Saída de funcionário',rs[1],rs[0],rs[2],cx('saida'))+'<div class="fbl"></div><button class="fbq" id="fMe"><span>'+esc(ME)+' está contando</span><u>trocar</u></button>';
  document.querySelectorAll('#fabx [data-cx]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=b.getAttribute('data-cx');if(!navigator.onLine)return toast('Precisa de internet pra isso');if(!confirm('Cancelar o pedido do robô?'))return;b.textContent='…';run('cancelarRobo',[k,ME],function(x){ROB=x||{};fabDesenha();toast('Pedido cancelado')},function(m){toast(m);roboLe(1)})}});
- if($('#fRes'))$('#fRes').onclick=function(){fabFecha();closeSheet();resumo()};$('#fFot').onclick=function(){fabFecha();closeSheet();folhaFoto(SEC&&papel(SEC)?[SEC]:PAPEL)};$('#fMe').onclick=function(){fabFecha();closeSheet();vQuem()};
+ if($('#fRes'))$('#fRes').onclick=function(){fabFecha();closeSheet();resumo()};$('#fFot').onclick=function(){fabFecha();closeSheet();folhaFoto(PAPEL)};$('#fMe').onclick=function(){fabFecha();closeSheet();vQuem()};
  var net=function(){if(!navigator.onLine){toast('Precisa de internet pra isso');return false}if(FILA.length){envia();toast('Esperando enviar a contagem…');return false}return true};
  $('#fComp').onclick=function(){if(!falta)return toast('Já está tudo contado');fabFecha();closeSheet();completarDia()};
  if($('#fFecha'))$('#fFecha').onclick=fechaDia;
