@@ -1,4 +1,5 @@
-// v15: historico de cada lancamento do dia (pra mostrar as varias retiradas do mesmo item)
+// v16: historico de cada lancamento do dia (pra mostrar as varias retiradas do mesmo item)
+// v16: lerHistDia mostra quem lancou cada item em dias passados
 // Este arquivo tem que ser o ULTIMO da lista de arquivos do Apps Script.
 function abaHist_() {
   const ss = SpreadsheetApp.getActive();
@@ -44,4 +45,18 @@ API_FN.lerTudo = function (a) {
   const d = LER_ORIG_HIST_(a);
   try { if (d) d.hist = histHoje_(); } catch (e) {}
   return d;
+};
+
+// v16: historico de um dia passado (dd/MM), pra mostrar quem lancou cada item
+API_FN.lerHistDia = function (a) {
+  const dia = String((a && a[0]) || ''), out = {};
+  const sh = SpreadsheetApp.getActive().getSheetByName('Histórico');
+  if (!dia || !sh || sh.getLastRow() < 2) return out;
+  const n = Math.min(sh.getLastRow() - 1, 8000);
+  sh.getRange(sh.getLastRow() - n + 1, 1, n, 6).getDisplayValues().forEach(l => {
+    if (l[0] !== dia) return;
+    const r = l[2];
+    (out[r] = out[r] || []).push([l[1], l[5], l[4] === '' ? null : Number(String(l[4]).replace(',', '.'))]);
+  });
+  return out;
 };
