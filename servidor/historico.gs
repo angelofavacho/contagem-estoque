@@ -1,5 +1,6 @@
 // v16: historico de cada lancamento do dia (pra mostrar as varias retiradas do mesmo item)
 // v16: lerHistDia mostra quem lancou cada item em dias passados
+// v17: lerTudo devolve histDia (o dia que o historico esta usando), pro app saber se e da contagem atual
 // Este arquivo tem que ser o ULTIMO da lista de arquivos do Apps Script.
 function abaHist_() {
   const ss = SpreadsheetApp.getActive();
@@ -43,7 +44,7 @@ function histHoje_() {
 var LER_ORIG_HIST_ = API_FN.lerTudo;
 API_FN.lerTudo = function (a) {
   const d = LER_ORIG_HIST_(a);
-  try { if (d) d.hist = histHoje_(); } catch (e) {}
+  try { if (d) { d.hist = histHoje_(); d.histDia = diaLojaTxt_(); } } catch (e) {}
   return d;
 };
 
