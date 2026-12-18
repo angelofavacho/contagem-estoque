@@ -981,7 +981,7 @@ var _homeMais=home;home=function(){if(D&&ME&&TAB==='mais'){document.querySelecto
 
 var _drawPedV=drawPed;drawPed=function(){_drawPedV.apply(this,arguments);var v=$('#pvolta');if(v)v.onclick=function(){TAB='mais';try{localStorage.setItem('contagem_aba','mais')}catch(_){}home();window.scrollTo(0,0)}};
 
-var FROMMAIS=0;document.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('#tabs [data-t="mais"]');if(m){MPG='';FROMMAIS=0;var rs=$('#res');if(rs&&rs.classList.contains('show')){rs.classList.remove('show');RESD=null}var fo=$('#fol');if(fo)fo.classList.remove('show');if(VIEW!=='dia'){VIEW='dia';try{localStorage.setItem('contagem_view','dia')}catch(_){}}}if(e.target.closest&&e.target.closest('#tabs [data-t="contar"]'))FROMMAIS=0;var b=e.target.closest&&e.target.closest('#tabs [data-t="contar"]');if(b&&VIEW!=='dia'){VIEW='dia';try{localStorage.setItem('contagem_view','dia')}catch(_){}}},true);
+var FROMMAIS=0;document.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('#tabs [data-t="mais"]');if(m){MPG='';FROMMAIS=0;var rs=$('#res');if(rs&&rs.classList.contains('show')){rs.classList.remove('show');RESD=null}var fo=$('#fol');if(fo)fo.classList.remove('show');if(VIEW!=='dia'){VIEW='dia';try{localStorage.setItem('contagem_view','dia')}catch(_){}}}if(e.target.closest&&e.target.closest('#tabs [data-t="contar"]')){if(TAB==='contar'&&!FROMMAIS&&VIEW==='dia'&&DIA<0)SEC='';FROMMAIS=0}var b=e.target.closest&&e.target.closest('#tabs [data-t="contar"]');if(b&&VIEW!=='dia'){VIEW='dia';try{localStorage.setItem('contagem_view','dia')}catch(_){}}},true);
 // resumo de outro dia (botao com o dia no topo do resumo)
 var RESD=null;
 var _resumoD=resumo;resumo=function(){_resumoD.apply(this,arguments);resChip()};
