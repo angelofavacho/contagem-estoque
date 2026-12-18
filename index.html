@@ -791,16 +791,15 @@ function semModo(){return VIEW==='semana'&&TAB==='contar'&&D&&D.semana&&WK===0&&
 function swNum(v){if(v==='acabou')return 0;if(v===''||v===null||v===undefined||v==='fechada')return null;var n=Number(v);return isNaN(n)?null:n}
 function swFmt(n){if(n===null)return '';var x=Math.round(n*100)/100;return String(x).replace('.',',')}
 function swDias(x){var K=D.semana.k,pk=/^(freezer|estoque|c[aâ]mara|massa)/i.test(x.setor||''),o=[];for(var j=0;j<7;j++){var v;if(j<K)v=x.sem?x.sem[j]:'';else if(j===K)v=x.hoje;else v=pk?pvx(x,j):(x.sem?x.sem[j]:'');o.push(swNum(v))}return o}
-function swUso(x){var K=D.semana.k,seq=[],k=norm(x.setor)+'|'+chave(x.item);
- for(var w=-(USEW-1);w<=-1;w++){var o=OLD[w];if(!o||!o.itens)continue;var y=null;o.itens.forEach(function(z){if(norm(z.setor)+'|'+chave(z.item)===k)y=z});if(y&&y.sem)y.sem.forEach(function(v){var n=swNum(v);if(n!==null)seq.push(n)})}
- for(var j=0;j<K;j++){var n=swNum(x.sem?x.sem[j]:'');if(n!==null)seq.push(n)}
- var h=swNum(x.hoje);if(h!==null)seq.push(h);
+function swGrupo(itens,x){if(bebida(x))return itens.filter(function(z){return bebida(z)&&mesmoProd(z.item,x.item)});var k=norm(x.setor)+'|'+chave(x.item);return itens.filter(function(z){return norm(z.setor)+'|'+chave(z.item)===k})}
+function swTot(x,w){var itens=w===0?D.itens:(OLD[w]&&OLD[w].itens);if(!itens)return null;var g=swGrupo(itens,x);if(!g.length)return [];var K=D.semana.k,n=w===0?K+1:7,last=g.map(function(){return null}),out=[];
+ for(var j=0;j<n;j++){var any=false;g.forEach(function(z,q){var v=w===0&&j===K?swNum(z.hoje):swNum(z.sem?z.sem[j]:'');if(v!==null){last[q]=v;any=true}});if(any){var t=0;last.forEach(function(v){if(v!==null)t+=v});out.push(Math.round(t*1000)/1000)}}return out}
+function swUso(x){var seq=[];for(var w=-(USEW-1);w<=0;w++){var s=swTot(x,w);if(s)seq=seq.concat(s)}
  var t=0;for(var q=1;q<seq.length;q++)if(seq[q]<seq[q-1])t+=seq[q-1]-seq[q];return Math.round(t*1000)/1000}
 function swPrecisa(){var f=[];for(var w=-(USEW-1);w<=-1;w++)if(!OLD[w])f.push(w);return f}
 var SWLD={},SWER={};function swCarrega(){var f=swPrecisa();if(!f.length)return;var w=f[0];if(SWLD[w])return;SWLD[w]=1;var ok=false,tm=setTimeout(function(){if(ok)return;ok=true;SWLD[w]=0;SWER[w]='demorou demais';OLD[w]={itens:null,erro:1};if(semModo())drawList()},25000);run('lerSemana',[w],function(o){if(ok)return;ok=true;clearTimeout(tm);SWLD[w]=0;OLD[w]=o||{itens:null};if(!o||!o.itens)SWER[w]='não achei a aba dessa semana na planilha';if(semModo())drawList()},function(e){if(ok)return;ok=true;clearTimeout(tm);SWLD[w]=0;SWER[w]=String(e||'erro');OLD[w]={itens:null,erro:1};if(semModo())drawList()})}
 function swAviso(){if(USEW===1)return '';var f=swPrecisa();if(f.length)return '<div class="swav">Buscando as semanas passadas na planilha…</div>';var m=[];for(var w=-(USEW-1);w<=-1;w++){var o=OLD[w];if(!o||!o.itens)m.push((w===-1?'semana passada':'semana retrasada')+': '+(SWER[w]||'sem dados'))}return m.length?'<div class="swav er">Não deu pra usar a '+esc(m.join('; '))+'. <u id="swtry">tentar de novo</u></div>':''}
-function swSeqW(x,w){var k=norm(x.setor)+'|'+chave(x.item),out=[];if(w===0){var K=D.semana.k;for(var j=0;j<K;j++){var n=swNum(x.sem?x.sem[j]:'');if(n!==null)out.push(n)}var h=swNum(x.hoje);if(h!==null)out.push(h);return out}
- var o=OLD[w];if(!o||!o.itens)return null;var y=null;o.itens.forEach(function(z){if(norm(z.setor)+'|'+chave(z.item)===k)y=z});if(!y||!y.sem)return [];y.sem.forEach(function(v){var n=swNum(v);if(n!==null)out.push(n)});return out}
+function swSeqW(x,w){return swTot(x,w)}
 function swUsoW(x,w){var s=swSeqW(x,w);if(s===null)return null;var p=w>-(USEW-1)?swSeqW(x,w-1):null;if(p&&p.length&&s.length)s=[p[p.length-1]].concat(s);var t=0;for(var q=1;q<s.length;q++)if(s[q]<s[q-1])t+=s[q-1]-s[q];return Math.round(t*1000)/1000}
 function swWkHtml(x){if(USEW<2||swPrecisa().length)return '';var ws=[],mx=0,u=esc(unl(x));for(var w=-(USEW-1);w<=0;w++){var v=swUsoW(x,w);ws.push([w,v]);if(v!==null&&v>mx)mx=v}mx=mx||1;
  var nm={0:'esta semana','-1':'semana passada','-2':'retrasada'};
