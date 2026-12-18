@@ -1111,5 +1111,9 @@ function resumoDe(j){RESW=0;var K=D.semana.k;if(j===K){RESD=null;return resumo()
 
 /* depois de carregar tudo, desenha de novo com todas as partes (botão de raio, Mais, chip do dia) */
 try{if(D&&ME){home();fabVis()}}catch(e){}
+
+/* no começo da semana, já busca a semana passada em segundo plano (pra pergunta de queda e pro usou) */
+function qdPre(){try{if(D&&D.semana&&D.semana.k<3&&OLD[-1]===undefined&&navigator.onLine){OLD[-1]=0;run('lerSemana',[-1],function(o){OLD[-1]=o||{itens:null}},function(){delete OLD[-1]})}}catch(e){}}
+setTimeout(qdPre,4000);setInterval(qdPre,120000);
 </script>
 </body></html>
