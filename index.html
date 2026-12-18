@@ -973,5 +973,8 @@ function resumoDe(j){var K=D.semana.k;if(j===K){RESD=null;return resumo()}
  D.itens=oi.map(function(x){var sm=x.sem||[];return Object.assign({},x,{hoje:sm[j]===undefined||sm[j]===null?'':sm[j],antes:j>0?(sm[j-1]===undefined?'':sm[j-1]):x.antes})});
  D.semana=Object.assign({},os,{k:j});D.loja=Object.assign({},ol||{},{dia:iso,atrasado:false});RESD=j;
  try{_resumoD()}finally{D.itens=oi;D.semana=os;D.loja=ol}resChip()}
+
+/* depois de carregar tudo, desenha de novo com todas as partes (botão de raio, Mais, chip do dia) */
+try{if(D&&ME){home();fabVis()}}catch(e){}
 </script>
 </body></html>
