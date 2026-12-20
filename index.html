@@ -944,7 +944,8 @@ var _enfE=enfileira;enfileira=function(fn,args,key){if(fn==='salvarApp')try{envA
 function envEnviado(lote){var ch=false;lote.forEach(function(o){if(o.fn!=='salvarApp')return;var u=envUlt(o.args[0]);if(u&&u.st==='enviando'&&envNv(u.v)===envNv(o.args[1])){u.st='enviado';u.te=Date.now();ch=true}});if(ch)envSave();setTimeout(function(){sync(true)},2500)}
 function envDescartado(rows){rows.forEach(function(r){var u=envUlt(r);if(u&&/enviando|enviado/.test(u.st)){u.st='nao';u.mot='alguém mudou depois e essa mudança antiga não foi enviada';falAdd(u)}});envSave()}
 function envConfere(d){if(!d||!d.itens)return;var mud={},ag=Date.now();
- ENV.forEach(function(u){if(!/enviado|nao/.test(u.st)||u.mot)return;if(ag-u.t>18*3600e3)return;var lt=envUlt(u.row);if(lt!==u)return;var x=d.itens.find(function(y){return y.row===u.row});if(!x)return;
+ var naFila={};FILA.forEach(function(o){if(o.fn==='salvarApp')naFila[o.args[0]]=1});
+ ENV.forEach(function(u){if(u.st==='enviando'&&!naFila[u.row]&&ag-u.t>30000){u.st='enviado';u.te=u.te||u.t;mud[u.row]=1}if(!/enviado|nao/.test(u.st)||u.mot)return;if(ag-u.t>18*3600e3)return;var lt=envUlt(u.row);if(lt!==u)return;var x=d.itens.find(function(y){return y.row===u.row});if(!x)return;
   var sv=envNv(x.hoje);if(sv===envNv(u.v)){if(u.st!=='chegou'){u.st='chegou';u.tc=ag;mud[u.row]=1}return}
   if(u.st==='enviado'&&ag-(u.te||u.t)>12000){var h=(d.hist&&d.hist[u.row])||[],l=h[h.length-1],por=l?String(l[1]||'').split(' ')[0]:'';
    if(por&&por!==String(u.quem).split(' ')[0]){u.st='outro';u.por2=por}else{u.st='nao';u.srv=x.hoje;falAdd(u)}mud[u.row]=1}});
