@@ -310,7 +310,7 @@ function home(){if(!ME)return vQuem();
  (function(){var L=$('#list'),x0=null,y0=0,t0=0,lock=0,dx=0,W=window.innerWidth;
   var ls=function(){return [''].concat(setList())},tem=function(d){var l=ls(),n=l.indexOf(SEC)+d;return n>=0&&n<l.length};
   var anda=function(x,tr){L.style.transition=tr?'transform .18s ease-out,opacity .18s ease-out':'none';L.style.transform=x?'translateX('+x+'px)':'';L.style.opacity=''};
-  var bind=function(E){E.addEventListener('touchstart',function(e){if(e.touches.length!==1||CUR>=0||(E!==L&&e.target.closest('.stabs,button,input,.wk'))){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();lock=0;dx=0},{passive:true});
+  var bind=function(E){E.addEventListener('touchstart',function(e){if(e.touches.length!==1||CUR>=0||e.target.closest('.swtw')||(E!==L&&e.target.closest('.stabs,button,input,.wk'))){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();lock=0;dx=0},{passive:true});
   E.addEventListener('touchmove',function(e){if(x0===null)return;var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
    if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)?1:2}
    if(lock!==1)return;dx=tem(mx<0?1:-1)?mx:mx*.25;anda(dx,false)},{passive:true});
