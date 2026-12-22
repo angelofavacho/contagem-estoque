@@ -333,7 +333,7 @@ function home(){if(!ME)return vQuem();
  })();
  drawList();
 }
-function acabaDia(x,k){if(!x.sem)return -1;if(D.semana&&k===D.semana.k&&!/^(corte|makeline)$/i.test(x.setor||'')){var jt=acabaTotal(x,k);if(jt!==null)return jt}var pk=/^(freezer|estoque|c[aâ]mara|massa)/i.test(x.setor||'');for(var j=k+1;j<7;j++)if(pk?pvx(x,j)==='acabou':x.sem[j]==='acabou')return j;return -1}
+function acabaDia(x,k){if(!x.sem)return -1;var pk=/^(freezer|estoque|c[aâ]mara|massa)/i.test(x.setor||'');for(var j=k+1;j<7;j++)if(pk?pvx(x,j)==='acabou':x.sem[j]==='acabou')return j;return -1}
 function semana(){var S=D.semana;
  if(!S){$('#app').innerHTML='<div class="top"><div class="hd"><h1>Semana</h1></div></div><div class="empty">Atualize a planilha pra ver a semana.</div>';return}
  var k=S.k,sel=DIA<0?k:DIA,ac=[];
@@ -421,11 +421,6 @@ function rkSec(st){st=norm(st||'');return /^(freezer|estoque|massas)/.test(st)?0
 function temAcima(x){var r=rkSec(x.setor);if(r===0)return false;return D.itens.some(function(y){return y!==x&&y.setor!==x.setor&&rkSec(y.setor)<r&&atual(y)>0&&mesmoProd(x.item,y.item)})}
 function temEmOutro(x){if(/^(freezer|estoque|massas)/.test(norm(x.setor)))return null;if(/camara/.test(norm(x.setor))&&!(/^(frango desfiado|frango grelhado|pane romano)$/.test(norm(String(x.item).trim()))||BEB_RX.test(x.item)))return null;var r=null,hort=/^(tomate|cebola|piment|manjeric)/.test(norm(x.item));D.itens.forEach(function(y){if(y===x||y.setor===x.setor)return;if(hort&&!/camara/.test(norm(y.setor)))return;var a=atual(y);if(a>0&&mesmoProd(x.item,y.item)&&(!r||a>atual(r)))r=y});return r}
 function bdj(x,v){var b=/^massa/i.test(x.item)?bandDe(x.item):null;return b?Math.round(Number(v)/b*10)/10:null}
-function acabaTotal(x,K){if(bebida(x)||!(K>=2))return null;var g=D.itens.filter(function(y){return !bebida(y)&&mesmoProd(x.item,y.item)});if(!g.some(function(y){return /^(corte|makeline)$/i.test(y.setor)}))return null;
- var val=function(y,j){var v=j===K?(y.hoje!==''?y.hoje:''):(y.sem?y.sem[j]:'');if(v==='acabou')return 0;if(v===''||v===null||v===undefined||v==='fechada')return null;v=Number(v);return isNaN(v)?null:v};
- var ser=function(y){var a=[];for(var j=0;j<=K;j++)a.push(val(y,j));for(j=1;j<=K;j++)if(a[j]===null)a[j]=a[j-1];for(j=K-1;j>=0;j--)if(a[j]===null)a[j]=a[j+1];return a};
- var t0=0,tK=0,ok=false;g.forEach(function(y){var a=ser(y);if(a[0]===null)return;ok=true;t0+=a[0];tK+=a[K]});if(!ok)return null;
- var r=(t0-tK)/K;if(!(r>0))return -1;var j=K+Math.ceil(tK/r-1e-9);return j<7?j:-1}
 function resumo(){var K=D.semana?D.semana.k:-1,ac=[],ab=[],mu=[],aq=[],pm=[],ms=[],falta=0,nm=function(x){var dup=D.itens.filter(function(y){return chave(y.item)===chave(x.item)}).length>1;var ou=[],og={};D.itens.forEach(function(y){if(y===x||y.setor===x.setor)return;var a=atual(y);if(a>0&&mesmoProd(x.item,y.item)){var k=y.setor;if(!og[k]){og[k]={a:0,u:unl(y)};ou.push(k)}og[k].a+=a}});ou=ou.map(function(k){return setCurto(k)+' '+fmt(Math.round(og[k].a*1000)/1000)+(og[k].u?' '+og[k].u:'')});return esc(x.item)+(ou.length?'<small class="rmn">'+esc(ou.join(', '))+'</small>':'')};
  D.itens.forEach(function(x){if(x.hoje===''){falta++;return}if(/^(corte|makeline)$/i.test(x.setor))return;var h=Number(x.hoje),a=Number(x.antes),ta=x.antes!==''&&x.antes!==null&&x.antes!==undefined;
   if(/^massa/i.test(x.item)&&/massas/i.test(x.setor)){ms.push(x);return}
@@ -459,7 +454,24 @@ function resShare(){if(!RESF){toast('Preparando a imagem, toca de novo');resFoto
  if(navigator.canShare&&navigator.canShare({files:[RESF]})){navigator.share({files:[RESF],title:t}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(RESF);a.download=RESF.name;document.body.appendChild(a);a.click();a.remove();toast('Imagem baixada')}}
 function checaFim(){try{if(!D||DIA>=0&&D.semana&&DIA!==D.semana.k)return;if(D.itens.some(function(x){return x.hoje===''}))return;if(localStorage.getItem('contagem_resumo')===D.hoje)return;localStorage.setItem('contagem_resumo',D.hoje);setTimeout(function(){if(CUR>=0)closeSheet();resumo()},400)}catch(e){}}
 
-function pvx(x,j){var v=x.sem?x.sem[j]:'';if(v===''||v===null||v===undefined||v==='fechada')return '';if(v==='acabou')return 'acabou';var h=x.hoje!==''?x.hoje:x.antes;h=Number(h);v=Number(v);if(!(h>0)||isNaN(v))return v;var k=Number(x.pct)>0?Number(x.pct):(/^un/i.test(String(x.un||''))?1:0);if(!k)return v;var n=Math.ceil((h-v)/k-1e-6),r=Math.round((h-Math.max(0,n)*k)*1000)/1000;return r<=0?'acabou':r}
+var PRVC={d:null,t:{}},PRVT=0;
+function prvGrupo(x){var b=bebida(x),u=String(x.un||'').toUpperCase();return D.itens.filter(function(y){return bebida(y)===b&&String(y.un||'').toUpperCase()===u&&(y===x||mesmoProd(x.item,y.item))})}
+function prvSem(d){var K=D.semana.k,d0=ljDia()||new Date(),s0=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-K),diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-s0)/864e5);return diff<0?-Math.ceil(-diff/7):0}
+function prvCalc(x){if(!D||!D.semana||typeof cmpValor!=='function')return null;if(PRVC.d!==D){PRVC={d:D,t:{}}}var g=prvGrupo(x),key=g.map(function(y){return y.row+':'+y.hoje}).join(',');if(key in PRVC.t)return PRVC.t[key];
+ var d0=ljDia()||new Date(),N=22,lim=N,ser=g.map(function(){return []});
+ for(var n=0;n<N;n++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-n),w=prvSem(d);if(w<0&&!(OLD[w]&&OLD[w].itens)){lim=n;break}
+  g.forEach(function(y,i){var v=cmpValor(y,d);ser[i][n]=v==='acabou'?0:(v===''||v===null||v===undefined||v==='fechada'||isNaN(Number(v))?null:Number(v))})}
+ var r=null,cur=g.map(function(){return 0}),tot=[];for(n=0;n<lim;n++)tot.push(0);
+ g.forEach(function(y,i){var a=ser[i],last=null,fst=null;for(var n=lim-1;n>=0;n--){if(a[n]===null||a[n]===undefined)a[n]=last;else{last=a[n];if(fst===null)fst=a[n]}}for(n=lim-1;n>=0;n--)if(a[n]===null)a[n]=fst;if(fst===null)return;for(n=0;n<lim;n++)tot[n]+=a[n];cur[i]=a[0]});
+ var ds=[];for(n=lim-1;n>=1;n--){var dl=tot[n]-tot[n-1];if(dl>=-1e-9)ds.push(Math.max(0,dl))}
+ if(ds.length>=4){ds.sort(function(a,b){return a-b});var cut=ds.length>=6?Math.max(1,Math.floor(ds.length*.15)):0,k=ds.slice(0,ds.length-cut),sm=0;k.forEach(function(v){sm+=v});r=sm/k.length}
+ var res=r===null?null:{r:r,g:g,cur:cur,T:tot[0]};PRVC.t[key]=res;return res}
+function prvVal(x,j){var K=D.semana.k;if(j<=K)return null;var p=prvCalc(x);if(!p)return null;var rx=rkSec(x.setor),U=0,S=0,same=0,mine=0;p.g.forEach(function(y,i){var ry=rkSec(y.setor),c=p.cur[i];if(ry<rx)U+=c;if(ry<=rx)S+=c;if(ry===rx)same+=c;if(y===x)mine=c});
+ var Tj=Math.max(0,p.T-p.r*(j-K)),lv=Math.max(0,Math.min(S,Tj)-U);PRVT=Tj;return same>0?Math.round(lv*mine/same*1000)/1000:0}
+function pvx(x,j){var r0=pvx0(x,j);return r0==='acabou'&&PRVX&&PRVT>1e-6?0:r0}
+var PRVX=false;function pvx0(x,j){PRVX=false;var v=x.sem?x.sem[j]:'';if(v==='fechada')return '';var pv=prvVal(x,j);if(pv!==null){PRVX=true;if(pv<=1e-6)return 'acabou';v=pv}else{if(v===''||v===null||v===undefined)return '';if(v==='acabou')return 'acabou'}var h=x.hoje!==''?x.hoje:x.antes;h=Number(h);v=Number(v);if(!(h>0)||isNaN(v))return v;var k=Number(x.pct)>0?Number(x.pct):(/^un/i.test(String(x.un||''))?1:0);if(!k)return v;var n=Math.ceil((h-v)/k-1e-6),r=Math.round((h-Math.max(0,n)*k)*1000)/1000;return r<=0?'acabou':r}
+function prvPre(){try{if(!D||!D.semana||!navigator.onLine)return;var w=OLD[-1]===undefined?-1:(OLD[-1]&&OLD[-2]===undefined?-2:0);if(!w)return;OLD[w]=0;run('lerSemana',[w],function(o){OLD[w]=o||{itens:null};PRVC={d:null,t:{}};if(TAB==='contar'&&CUR<0&&!document.querySelector('.show#res')){var y=window.scrollY;home();window.scrollTo(0,y)}prvPre()},function(){delete OLD[w]})}catch(e){}}
+setTimeout(prvPre,2500);setInterval(prvPre,120000);
 function futList(){var K=D.semana.k,dn=['Sexta','Sábado','Domingo','Segunda','Terça','Quarta','Quinta'][DIA],z=[],o=[],n=[],zz=[];
  LIST.forEach(function(i){var x=D.itens[i];if(!/^(freezer|estoque|c[aâ]mara|massa)/i.test(x.setor||''))return;if(/c[aâ]mara/i.test(x.setor)&&(/^(frango desfiado|frango grelhado|pane romano|cebola|piment[aã]o|tomate|manjeric[aã]o)$/i.test(String(x.item).trim())||BEB_RX.test(x.item)))return;var zer=false,va=x.hoje!==''?x.hoje:x.antes;if(va==='acabou'||(va!==''&&va!==null&&va!==undefined&&Number(va)===0)){zz.push(i);return}for(var j=K+1;j<=DIA;j++)if(pvx(x,j)==='acabou')zer=true;var v=pvx(x,DIA);if(zer)z.push(i);else if(v!==''&&v!==null&&v!==undefined&&v!=='fechada')o.push(i);else n.push(i)});
  var hj=function(x){var v=x.hoje!==''?x.hoje:x.antes;return v===''||v===null||v===undefined?'—':fmt(v)};
