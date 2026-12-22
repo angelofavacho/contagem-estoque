@@ -27,6 +27,7 @@ function promptFolha_(o) {
     'Ignore tudo que estiver fora dessa coluna: outras datas, numeros na margem, entre o nome e a unidade, ou escritos abaixo da tabela.\n' +
     'Os itens desta secao, na ordem das linhas da folha:\n' + lista + '\n\n' +
     'Atencao: o numero escrito a mao costuma ficar um pouco acima ou abaixo do nome impresso. Use a ordem das linhas, nao so a altura.\n' +
+    'Pesos em KG sao escritos com virgula, ex: 0,502 ou 1,438. A virgula a mao as vezes parece um 1 ou um ponto: "01502" na verdade e "0,502". Quando enxergar a virgula, devolva com virgula no txt.\n' +
     'Para cada item devolva:\n' +
     '- n: o numero do item na lista acima\n' +
     '- txt: exatamente o que esta escrito na celula, sem converter (ex: "0194", "1.722", "08", "-"). Traco vira "-". Celula vazia vira "".\n' +
