@@ -661,7 +661,7 @@ var PMASSA={5:['segunda e terça',1],6:['segunda e terça',1],0:['quarta e quint
 function diaLoja(){var n=new Date();return n.getHours()<10?(n.getDay()+6)%7:n.getDay()}
 var PTIT=null,PTOK=false;
 function ptitAbre(){var g='massa',pm=PMASSA[diaLoja()],ops=['segunda e terça','quarta e quinta','final de semana'],sel=pm?pm[0]:ops[[6,1,3].map(function(d,k){return [(d-diaLoja()+7)%7,k]}).sort(function(a,b){return a[0]-b[0]})[0][1]];
- var o=document.createElement('div');o.id='ptit';o.innerHTML='<div class="ptd"></div><div class="pts"><h3>Qual pedido vai mandar?</h3>'+ops.map(function(t){return '<button class="pto2'+(t===sel?' on':'')+'" data-t="'+t+'"><span>'+t[0].toUpperCase()+t.slice(1)+'</span>'+(pm&&t===pm[0]?'<small>de hoje</small>':'')+'</button>'}).join('')+'<button class="zap" id="ptgo">Abrir WhatsApp</button></div>';document.body.appendChild(o);
+ var o=document.createElement('div');o.id='ptit';o.innerHTML='<div class="ptd"></div><div class="pts"><h3>Qual pedido vai mandar?</h3>'+ops.map(function(t){return '<button class="pto2'+(t===sel?' on':'')+'" data-t="'+t+'"><span>'+t[0].toUpperCase()+t.slice(1)+'</span>'+'</button>'}).join('')+'<button class="zap" id="ptgo">Abrir WhatsApp</button></div>';document.body.appendChild(o);
  var fecha=function(){o.remove()};o.querySelector('.ptd').onclick=fecha;
  o.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){sel=b.getAttribute('data-t');o.querySelectorAll('[data-t]').forEach(function(z){z.classList.toggle('on',z===b)})}});
  $('#ptgo').onclick=function(){PTIT=sel;var w=$('#wa');w.href='https://wa.me/'+String(D.fone[g]||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msgPed(g));PTOK=true;fecha();w.click();PTOK=false;PTIT=null}}
