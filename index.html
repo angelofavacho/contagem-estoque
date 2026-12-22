@@ -1238,7 +1238,7 @@ function usoLoad(w){if(OLD[w]===0||SWLD[w]){setTimeout(function(){if(TAB==='mais
  _md3.apply(this,arguments);var b=$('#mSem');if(b)b.onclick=function(){closeSheet();MPG='uso';SWW=0;maisDraw();window.scrollTo(0,0)}}})();
 
 /* Uso na semana versao 1 (tabela que cabe inteira), pra comparar */
-var USOV=1;
+var USOV=3;
 (function(){var _pg=usoPg;usoPg=function(){if(USOV!==1)return _pg.apply(this,arguments);var h=_pg.apply(this,arguments);
  var tmp=document.createElement('div');tmp.innerHTML=h;var hd=tmp.querySelector('.uhd');if(hd){hd.classList.add('u1');hd.insertAdjacentHTML('afterbegin','<span class="un"></span>')}
  tmp.querySelectorAll('.uit').forEach(function(it){var b=it.querySelector('b'),g=it.querySelector('.ugr');if(!b||!g)return;g.classList.add('u1');g.insertAdjacentHTML('afterbegin','<span class="un">'+b.innerHTML+'</span>');b.remove();it.classList.add('u1')});
