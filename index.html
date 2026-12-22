@@ -655,7 +655,7 @@ function unPed(g,x,q){if(g!=='hort')return '';var c=hc(x);return ' '+(q!==1&&c.p
 function poLoad(){try{var o=JSON.parse(localStorage.getItem('contagem_po')||'{}');if(o.d===D.hoje&&o.p)PO=o.p;else PO={massa:{},hort:{}};PO.tem=PO.tem||{}}catch(e){PO={massa:{},hort:{}}}}function poSave(){try{localStorage.setItem('contagem_po',JSON.stringify({d:D.hoje,p:PO}))}catch(e){}}
 function pedir(g,x){var v=PO[g][x.prow];return v===undefined||v===''?0:Number(v)}
 var PMASSA={5:['segunda e terça',1],6:['segunda e terça',1],0:['quarta e quinta',3],1:['quarta e quinta',3],3:['final de semana',5]};
-function diaLoja(){var LJ=D&&D.loja||{};if(LJ.dia)return new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)).getDay();var n=new Date();return n.getHours()<10?(n.getDay()+6)%7:n.getDay()}
+function diaLoja(){var n=new Date();return n.getHours()<10?(n.getDay()+6)%7:n.getDay()}
 var PTIT=null,PTOK=false;
 function ptitAbre(){var g='massa',pm=PMASSA[diaLoja()],ops=['segunda e terça','quarta e quinta','final de semana'],sel=pm?pm[0]:ops[[6,1,3].map(function(d,k){return [(d-diaLoja()+7)%7,k]}).sort(function(a,b){return a[0]-b[0]})[0][1]];
  var o=document.createElement('div');o.id='ptit';o.innerHTML='<div class="ptd"></div><div class="pts"><h3>Qual pedido vai mandar?</h3>'+ops.map(function(t){return '<button class="pto2'+(t===sel?' on':'')+'" data-t="'+t+'"><span>'+t[0].toUpperCase()+t.slice(1)+'</span>'+(pm&&t===pm[0]?'<small>de hoje</small>':'')+'</button>'}).join('')+'<button class="zap" id="ptgo">Abrir WhatsApp</button></div>';document.body.appendChild(o);
@@ -676,7 +676,7 @@ function pedSwipe(el){if(!el||el._psw)return;el._psw=1;var x0=null,y0,t0,lock,dx
 /* pedido de massa: quanto sobra antes da proxima entrega */
 var MARR={'segunda e terça':1,'quarta e quinta':3,'final de semana':5},MNEXT={1:3,3:5,5:1};
 function isoD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function lojaD(){var d=ljDia();if(d)return d;var n=new Date();if(n.getHours()<10)n.setDate(n.getDate()-1);return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function lojaD(){var n=new Date();if(n.getHours()<10)n.setDate(n.getDate()-1);return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
 function mpOp(){if(PTIT)return PTIT;var w=diaLoja(),pm=PMASSA[w];if(pm)return pm[0];var ops=['segunda e terça','quarta e quinta','final de semana'];return ops[[6,1,3].map(function(d,k){return [(d-w+7)%7,k]}).sort(function(a,b){return a[0]-b[0]})[0][1]]}
 function mpDatas(){var d0=lojaD(),w=d0.getDay(),a=MARR[mpOp()],ad=(a-w+7)%7||7,arr=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+ad),nx=MNEXT[a],nd=(nx-a+7)%7||7,sob=new Date(arr.getFullYear(),arr.getMonth(),arr.getDate()+nd-1);return {d0:d0,arr:arr,nxt:new Date(sob.getFullYear(),sob.getMonth(),sob.getDate()+1),sob:sob,n:Math.round((sob-d0)/864e5)}}
 function mpPend(nome,M){var hj=isoD(M.d0),ate=isoD(M.sob),ai=isoD(M.arr),ult={},o={b:0,dias:{}};(ENTS||[]).forEach(function(e){if(!/massa/i.test(e.tipo)||e.sit!=='esperando'||!e.chega||e.chega<=hj||e.chega>ate)return;if(!ult[e.chega]||String(e.id)>String(ult[e.chega].id))ult[e.chega]=e});
