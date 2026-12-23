@@ -1,6 +1,6 @@
 // v10: le a foto da folha de papel com o Claude (Corte, Geladeiras, Makeline)
 // A chave fica em Configuracoes do projeto > Propriedades do script > CLAUDE_KEY
-// Se nao tiver CLAUDE_KEY, continua usando o Gemini (GEMINI_KEY), como antes.
+// So usa o Claude. Sem CLAUDE_KEY, a leitura avisa que falta a chave (nao usa mais o Gemini).
 // Modelo: propriedade CLAUDE_MODEL (se vazia, usa claude-sonnet-5-5)
 
 function modeloGemini_(key, forca) {
@@ -70,7 +70,7 @@ function lerFolhaGemini_(o) {
 // o = {setor, dia, itens:[{n,u}], fotos:[base64 jpeg]}
 function lerFolha(o) {
   var P = PropertiesService.getScriptProperties();
-  if (!P.getProperty('CLAUDE_KEY')) return lerFolhaGemini_(o);
+  if (!P.getProperty('CLAUDE_KEY')) throw new Error('Falta a chave do Claude (CLAUDE_KEY nas Propriedades do script)');
   return lerFolhaClaude_(o);
 }
 
