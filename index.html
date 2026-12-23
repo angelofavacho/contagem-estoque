@@ -1257,5 +1257,10 @@ function prvPg(){var K=D.semana.k,dn=['sex','sáb','dom','seg','ter','qua','qui'
  return top+'<div class="usol">'+h+'</div><div class="pad"></div>'}
 (function(){var _md4=maisDraw;maisDraw=function(){if(MPG==='prev'){$('#app').onclick=null;$('#app').innerHTML=prvPg();var v=$('#prvv');if(v)v.onclick=function(){MPG='';maisDraw();window.scrollTo(0,0)};return}
  _md4.apply(this,arguments);var b=$('#mPrv');if(b)b.onclick=function(){closeSheet();MPG='prev';maisDraw();window.scrollTo(0,0)}}})();
+
+/* confirmar antes de desfazer */
+function dlgConf(sm,tt,msg,nao,sim,ok){var w=document.getElementById('dlge');if(w)w.remove();w=document.createElement('div');w.id='dlge';w.innerHTML='<div class="dlgb">'+(sm?'<small>'+esc(sm)+'</small>':'')+'<h3>'+tt+'</h3>'+(msg?'<p>'+msg+'</p>':'')+'<div><button id="dlgn">'+nao+'</button><button class="p" id="dlgy">'+sim+'</button></div></div>';document.body.appendChild(w);$('#dlgy').onclick=function(){w.remove();ok()};$('#dlgn').onclick=function(){w.remove()}}
+(function(){var _dz=desfaz;desfaz=function(i){var a=arguments,self=this,x=D.itens[i];if(!x||!(x.row in UNDOS))return _dz.apply(self,a);var u=UNDOS[x.row],pv=u?u.prev:'',un=esc(unl(x));var msg=(pv===''||pv===null||pv===undefined)?'O item volta a ficar sem contagem.':'Volta pra '+fmt(pv)+' '+un+', que era antes.';dlgConf(x.item,'Desfazer mesmo?',msg,'Cancelar','Desfazer',function(){_dz.apply(self,a)})}})();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cmpd');if(!b||b._ok)return;e.stopPropagation();e.preventDefault();var n=(typeof CMPU!=='undefined'&&CMPU)?CMPU.length:0;dlgConf('','Desfazer mesmo?','Os '+n+' itens completados voltam a ficar sem contagem.','Cancelar','Desfazer',function(){b._ok=1;b.click();b._ok=0})},true);
 </script>
 </body></html>
