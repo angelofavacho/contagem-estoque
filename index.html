@@ -729,7 +729,7 @@ document.addEventListener('keydown',function(e){
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){TAB=b.getAttribute('data-t');try{localStorage.setItem('contagem_aba',TAB)}catch(e){}closeSheet();DIA=-1;window.scrollTo(0,0);home()}});
 $('#ibk').onclick=function(){$('#inv').classList.remove('show')};
 var _oi=openItem,_cs=closeSheet;openItem=function(i){_oi(i);document.body.classList.add('calc')};closeSheet=function(){_cs();document.body.classList.remove('calc')};
-pend=FILA.length;if(!KEY)vKey();else{load(home);envia()}
+pend=FILA.length;(function(){var go=function(){if(!KEY)vKey();else{load(home);envia()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 if('serviceWorker' in navigator){var _tinha=!!navigator.serviceWorker.controller,_rec=false;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})});navigator.serviceWorker.addEventListener('controllerchange',function(){if(_tinha&&!_rec&&CUR<0){_rec=true;location.reload()}})}
 </script>
 <script>
