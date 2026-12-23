@@ -213,6 +213,21 @@ body.hid .tabs{transform:translateY(110%)}body.hid .fab{transform:translate(-50%
 .fmo[data-mao]{text-decoration:underline}
 
 
+.ntst{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}
+.ntn{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);flex:none}
+.ntn.ok{background:#1a8a4a;border-color:#1a8a4a}.ntn.at{border-color:var(--ink);color:var(--ink)}
+.ntx{flex:1;min-width:0}.ntx b{display:block;font-size:16px}.ntx small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+.ntst img{width:52px;height:40px;border-radius:7px;object-fit:cover;flex:none}.ntre{font-size:13px;color:var(--mute)}
+.ntsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:23px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;margin-top:10px}
+.ntdel{border:0;color:var(--mute);font-weight:500;margin-top:4px}
+.nter{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--red);margin:6px 0}
+.ntbox{background:var(--soft);border-radius:14px;padding:10px 14px;margin:6px 0 8px}.ntbox div{display:flex;justify-content:space-between;font-size:14.5px;padding:3px 0}.ntbox span{color:var(--mute)}.ntbox .grn{color:#1a8a4a}.ntbox .red{color:var(--red)}
+.ntit{position:relative;padding:10px 30px 10px 0;border-bottom:1px solid var(--line)}.ntit div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ntit b{font-size:15px}.ntit div span{font-weight:800;font-size:17px;white-space:nowrap}.ntit small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.ntit.fo b{font-weight:500}.ntit.fo div span{font-weight:600;font-size:15px}
+.ntx2{position:absolute;right:0;top:8px;border:0;background:none;color:var(--mute);font-size:20px;width:26px;height:26px}
+.ntobs{text-align:center;color:var(--mute);font-size:13px;margin:4px 0 0}
+.zap[disabled]{opacity:.5}
+.zap.ntz{display:flex;width:100%;align-items:center;justify-content:center;padding:0 16px}
 </style></head><body>
 <div class="wrap" id="app"><div class="load">Carregando…</div></div>
 <div class="sheet" id="sheet"><div class="in">
@@ -1270,5 +1285,70 @@ function dlgConf(sm,tt,msg,nao,sim,ok){var w=document.getElementById('dlge');if(
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cmpd');if(!b||b._ok)return;e.stopPropagation();e.preventDefault();var n=(typeof CMPU!=='undefined'&&CMPU)?CMPU.length:0;dlgConf('','Desfazer mesmo?','Os '+n+' itens voltam a ficar sem contagem.','Cancelar','Desfazer',function(){b._ok=1;b.click();b._ok=0})},true);
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#igc');if(!b)return;e.preventDefault();e.stopPropagation();var g=$('#ig');if(g&&g.onclick)g.onclick()},true);
+
+/* Notas fiscais pro Pulse: foto por parte (numero, totais, itens), conferir e mandar pro robo */
+var NT=null,NTF={},NTL=null,NTLD=0,NTSV=0;
+var IC_BOT='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4l-3 3v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V10l-3-3V3"/></svg>';
+var IC_TRK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
+var IC_OKN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+var NTN={bebidas:'Nota de bebidas',caminhao:'Nota do caminhão'};
+function ntSave(){try{if(NT)localStorage.setItem('contagem_nota',JSON.stringify(NT));else localStorage.removeItem('contagem_nota')}catch(e){}}
+try{NT=JSON.parse(localStorage.getItem('contagem_nota')||'null')}catch(e){NT=null}
+function ntR(v){return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function ntQ(v){return Number(v||0).toLocaleString('pt-BR',{maximumFractionDigits:3})}
+function ntSoma(){return (NT.itens||[]).reduce(function(s,x){return s+(Number(x.vtot)||0)},0)}
+function ntBate(){return NT.tot&&Math.abs(ntSoma()-NT.tot.totProd)<=0.05}
+function ntLoad(){if(NTLD)return;NTLD=1;run('lerNotas',[],function(l){NTLD=0;NTL=Array.isArray(l)?l:[];if(TAB==='mais'&&!MPG)maisDraw();if(NTL.some(function(n){return n.st==='pedido'||n.st==='rodando'}))setTimeout(function(){if(TAB==='mais'&&(!MPG||MPG==='nota'))ntLoad()},20000)},function(){NTLD=0})}
+function ntUlt(t){return (NTL||[]).filter(function(n){return n.tipo===t})[0]}
+function ntStat(t){var n=ntUlt(t);if(NT&&NT.tipo===t&&(NT.numero||NT.itens.length))return ['continuar',''];if(!n)return ['',''];
+ if(n.st==='pedido'||n.st==='rodando')return ['lançando…',''];if(n.st==='erro')return ['deu erro','red'];return ['falta Aplicar','grn']}
+function ntNovo(t){NT={tipo:t,numero:'',tot:null,itens:[],nf:0,numIt:''};NTF={};ntSave()}
+function ntAbre(t){if(!NT||NT.tipo!==t)ntNovo(t);closeSheet&&closeSheet();MPG='nota';maisDraw();window.scrollTo(0,0)}
+function ntPasso(){if(!NT.numero)return 'numero';if(!NT.tot)return 'totais';return 'itens'}
+function ntPg(){var p=ntPasso(),ld=NT.ler||'',n=ntUlt(NT.tipo);
+ var st=function(k,num,t,hint,done,val){var at=!done&&p===k;return '<button class="ntst" data-ntp="'+k+'"><span class="ntn'+(done?' ok':at?' at':'')+'">'+(ld===k?'<span class="gira">'+IC.ref+'</span>':done?IC_OKN:num)+'</span><span class="ntx"><b>'+t+'</b><small>'+(ld===k?'lendo, leva uns 20 segundos':done?val:hint)+'</small></span>'+(NTF[k]?'<img src="'+NTF[k]+'" alt="">':done?'<span class="ntre">refazer</span>':'')+'</button>'};
+ var h='<div class="top"><div class="hd"><button class="ic pvolta" id="ntv" aria-label="Voltar">‹</button><h1>'+NTN[NT.tipo]+'</h1></div><p class="pvsub">Tira uma foto de cada parte da nota.</p></div><div class="mlist">';
+ if(n&&n.st==='erro'&&!NT.numero)h+='<div class="nter">A última ('+esc(n.numero)+') deu erro no robô: '+esc(n.msg||'sem detalhe')+'</div>';
+ if(NT.err)h+='<div class="nter">'+esc(NT.err)+'</div>';
+ h+=st('numero',1,'Número da nota','a caixa "Nº" do lado do DANFE, não a Série',!!NT.numero,NT.numero);
+ h+=st('totais',2,'Totais','o quadro com total dos produtos e total da nota',!!NT.tot,NT.tot?'produtos '+ntR(NT.tot.totProd)+', nota '+ntR(NT.tot.totNota):'');
+ h+=st('itens',3,'Itens','a tabela com quantidade e valor unitário. Pode ser mais de uma foto.',NT.itens.length>0,NT.itens.length+(NT.itens.length===1?' item':' itens')+(NT.nf>1?' em '+NT.nf+' fotos':'')+(NT.tot?(ntBate()?', conta bate':', falta '+ntR(NT.tot.totProd-ntSoma())):''));
+ if(ld)h+='';else if(p!=='itens'||!NT.itens.length)h+='<button class="zap ntz" id="ntf">'+CAM+'<span style="margin-left:8px">Tirar foto '+(p==='numero'?'do número':p==='totais'?'dos totais':'dos itens')+'</span></button>';
+ else h+='<button class="zap ntz" id="ntc">Conferir</button><button class="ntsec" id="ntf">'+CAM+'<span>Mais uma foto de itens</span></button>';
+ if(NT.numero||NT.itens.length)h+='<button class="ntsec ntdel" id="ntz">Começar outra nota</button>';
+ return h+'</div><div class="pad"></div>'}
+function ntFoto(k){pegaFoto(function(us){var u=us[us.length-1];if(!u)return;if(k!=='itens'||!NT.itens.length)NTF[k]=u;NT.err='';NT.ler=k;maisDraw();
+ run('lerNota',[{tipo:NT.tipo,parte:k,fotos:us.map(function(x){return x.split(',')[1]})}],function(r){NT.ler='';
+  if(k==='numero'){if(NT.numero&&NT.numero!==r.numero&&NT.itens.length){NT.err='Esse número ('+r.numero+') é de outra nota. Cada número é um lançamento separado. Se for outra nota, toca em "Começar outra nota".'}else NT.numero=r.numero}
+  else if(k==='totais')NT.tot={totProd:r.totProd,totNota:r.totNota};
+  else{if(r.numero&&NT.numero&&r.numero.replace(/^0+/,'')!==NT.numero.replace(/^0+/,'')){NT.err='Essa foto é da nota '+r.numero+', não da '+NT.numero+'. Cada número é um lançamento separado.';}
+   else{var novo=0;(r.itens||[]).forEach(function(x){var d=NT.itens.some(function(y){return y.desc===x.desc&&y.qtdNota===x.qtdNota&&y.vtot===x.vtot});if(!d){NT.itens.push(x);novo++}});NT.nf++;if(!novo)NT.err='Não achei item novo nessa foto.'}}
+  ntSave();if(TAB==='mais'&&MPG==='nota')maisDraw()},
+ function(e){NT.ler='';NT.err='Não consegui ler: '+e;ntSave();if(TAB==='mais'&&MPG==='nota')maisDraw()})})}
+function ntConf(){var b=ntBate(),fr=NT.tot?NT.tot.totNota-NT.tot.totProd:0,ok=NT.itens.filter(function(x){return !x.fora}),fo=NT.itens.filter(function(x){return x.fora});
+ var h='<div class="top"><div class="hd"><button class="ic pvolta" id="ntv2" aria-label="Voltar">‹</button><h1>Confira a nota</h1></div><p class="pvsub">'+(NT.tipo==='bebidas'?'Coca-Cola, entrega de bebidas':'PLATLOG, entrega de comida')+'</p></div><div class="mlist">';
+ h+='<div class="ntbox"><div><span>Número da fatura</span><b>'+esc(NT.numero)+'</b></div><div><span>Total dos produtos</span><b>'+ntR(NT.tot.totProd)+'</b></div><div><span>Total da nota</span><b>'+ntR(NT.tot.totNota)+'</b></div><div><span>Frete</span><b>'+ntR(fr)+'</b></div><div><span>Conta dos itens</span><b class="'+(b?'grn':'red')+'">'+(b?'bate com o total ✓':'soma '+ntR(ntSoma())+', falta '+ntR(NT.tot.totProd-ntSoma()))+'</b></div></div>';
+ h+=ok.map(function(x){var i=NT.itens.indexOf(x);return '<div class="ntit"><div><b>'+esc(x.pulse)+'</b><span>'+ntQ(x.qtd)+(x.un&&x.un!=='UN'?' '+x.un.toLowerCase():'')+'</span></div><small>'+esc(x.desc)+(x.qtd!==x.qtdNota?', '+ntQ(x.qtdNota)+' na nota':'')+', '+ntQ(x.cunit)+' cada, total '+ntR(x.vtot)+'</small><button class="ntx2" data-ntx="'+i+'" aria-label="Tirar item">×</button></div>'}).join('');
+ if(fo.length)h+='<div class="gh" style="margin:18px 0 4px">Fica de fora</div>'+fo.map(function(x){var i=NT.itens.indexOf(x);return '<div class="ntit fo"><div><b>'+esc(x.desc)+'</b><span>'+ntR(x.vtot)+'</span></div><small>'+esc(x.motivo||'')+'</small><button class="ntx2" data-ntx="'+i+'" aria-label="Tirar item">×</button></div>'}).join('');
+ h+='<button class="zap ntz" id="ntm"'+(NTSV?' disabled':'')+'>'+(NTSV?'Mandando…':'Mandar pro robô lançar')+'</button><p class="ntobs">O robô digita no Pulse. Quem clica em Aplicar é você.</p>';
+ return h+'</div><div class="pad"></div>'}
+function ntManda(){if(NTSV)return;NTSV=1;maisDraw();run('salvarNota',[{tipo:NT.tipo,numero:NT.numero,totProd:NT.tot.totProd,totNota:NT.tot.totNota,itens:NT.itens,quem:ME}],function(l){NTSV=0;NTL=Array.isArray(l)?l:NTL;var t=NT.tipo;NT=null;NTF={};ntSave();MPG='';maisDraw();window.scrollTo(0,0);toast('Nota mandada. O robô vai lançar no PC.');ntLoad()},
+ function(e){NTSV=0;NT.err=String(e);ntSave();MPG='nota';maisDraw();window.scrollTo(0,0)})}
+(function(){var _mh=maisHtml;maisHtml=function(){var h=_mh.apply(this,arguments),CHV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+ var r=function(id,ic,cor,t,s){return '<button class="gr" id="'+id+'"><span class="gi" style="background:'+cor+'">'+ic+'</span><span class="gt">'+t+'</span>'+(s[0]?'<span class="gv'+(s[1]?' '+s[1]:'')+'">'+s[0]+'</span>':'')+'<span class="gc">'+CHV+'</span></button>'};
+ var b='<div class="gh">Notas no Pulse</div><div class="gg">'+r('mNtC',IC_TRK,'#3a6fd8','Nota do caminhão',ntStat('caminhao'))+r('mNtB',IC_BOT,'#d33','Nota de bebidas',ntStat('bebidas'))+'</div>';
+ return h.replace('<div class="gh">Ver</div>',b+'<div class="gh">Ver</div>')}})();
+(function(){var _md5=maisDraw;maisDraw=function(){
+ if(MPG==='nota'||MPG==='notaconf'){if(!NT){MPG='';return maisDraw()}$('#app').onclick=null;
+  if(MPG==='notaconf'){$('#app').innerHTML=ntConf();$('#ntv2').onclick=function(){MPG='nota';maisDraw();window.scrollTo(0,0)};
+   document.querySelectorAll('[data-ntx]').forEach(function(x){x.onclick=function(){var i=+x.getAttribute('data-ntx'),it=NT.itens[i];dlgConf('','Tirar esse item?',esc(it.pulse||it.desc)+' sai do lançamento.','Não','Tirar',function(){NT.itens.splice(i,1);ntSave();if(!NT.itens.length)MPG='nota';maisDraw()})}});
+   $('#ntm').onclick=function(){if(!ntBate())dlgConf('','A conta não bate',"A soma dos itens dá "+ntR(ntSoma())+" e o total dos produtos é "+ntR(NT.tot.totProd)+". Pode faltar foto de algum item.",'Voltar','Mandar mesmo',ntManda);else ntManda()};return}
+  $('#app').innerHTML=ntPg();$('#ntv').onclick=function(){MPG='';maisDraw();window.scrollTo(0,0)};
+  if(!NT.ler){var f=$('#ntf');if(f)f.onclick=function(){ntFoto(ntPasso())};var c=$('#ntc');if(c)c.onclick=function(){NT.err='';MPG='notaconf';maisDraw();window.scrollTo(0,0)};
+   document.querySelectorAll('[data-ntp]').forEach(function(x){x.onclick=function(){var k=x.getAttribute('data-ntp');if(k==='itens'&&NT.itens.length){dlgConf('','Refazer os itens?','Apaga os '+NT.itens.length+' itens lidos e você tira a foto de novo.','Não','Refazer',function(){NT.itens=[];NT.nf=0;NTF.itens=null;ntSave();ntFoto('itens')});return}ntFoto(k)}});
+   var z=$('#ntz');if(z)z.onclick=function(){dlgConf('','Começar outra nota?','O que já foi lido dessa ('+(NT.numero||'sem número')+') é apagado.','Não','Começar',function(){ntNovo(NT.tipo);maisDraw()})}}
+  return}
+ _md5.apply(this,arguments);if(MPG)return;if(NTL===null)ntLoad();
+ var c=$('#mNtC');if(c)c.onclick=function(){ntAbre('caminhao')};var b=$('#mNtB');if(b)b.onclick=function(){ntAbre('bebidas')}}})();
 </script>
 </body></html>
