@@ -48,7 +48,7 @@ function lerFolhaGemini_(o) {
     n: { type: 'INTEGER' }, txt: { type: 'STRING' }, ok: { type: 'BOOLEAN' }, motivo: { type: 'STRING' },
     fora: { type: 'BOOLEAN' }, box: { type: 'ARRAY', items: { type: 'INTEGER' } } }, required: ['n', 'txt', 'ok', 'fora'] } };
   var body = { contents: [{ parts: [{ text: prompt }].concat(o.fotos.map(function (b) { return { inline_data: { mime_type: 'image/jpeg', data: b } }; })) }],
-    generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 } };
+    generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0, maxOutputTokens: 16384 } };
   var chama = function (m) {
     return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent',
       { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body), muteHttpExceptions: true });
@@ -62,7 +62,7 @@ function lerFolhaGemini_(o) {
   }
   var j = JSON.parse(r.getContentText()), t = '';
   try { t = j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); } catch (e) { throw new Error('O Gemini nao conseguiu ler a foto'); }
-  var arr = JSON.parse(t), out = o.itens.map(function () { return { txt: '', ok: false, motivo: 'nao achei', fora: false }; });
+  var arr = jsonConserta_(t), out = o.itens.map(function () { return { txt: '', ok: false, motivo: 'nao achei', fora: false }; });
   arr.forEach(function (x) { var k = (x.n | 0) - 1; if (k >= 0 && k < out.length) out[k] = { txt: String(x.txt || ''), ok: !!x.ok, motivo: String(x.motivo || ''), fora: !!x.fora, box: x.box || null }; });
   return out;
 }
@@ -86,7 +86,7 @@ function lerFolhaClaude_(o) {
   };
   var conteudo = o.fotos.map(function (b) { return { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b } }; })
     .concat([{ type: 'text', text: promptFolha_(o) + '\nResponda usando a ferramenta resultado.' }]);
-  var body = { model: modelo, max_tokens: 4096, temperature: 0, tools: [ferramenta], tool_choice: { type: 'tool', name: 'resultado' },
+  var body = { model: modelo, max_tokens: 8192, temperature: 0, tools: [ferramenta], tool_choice: { type: 'tool', name: 'resultado' },
     messages: [{ role: 'user', content: conteudo }] };
   var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, payload: JSON.stringify(body), muteHttpExceptions: true });
@@ -116,3 +116,17 @@ function testarClaude() {
 }
 
 API_FN.lerFolha = function (a) { return lerFolha(a[0]); };
+
+
+// Le a resposta da IA mesmo se ela vier cortada no fim:
+// guarda todos os itens completos e descarta so o ultimo pela metade.
+function jsonConserta_(t) {
+  t = String(t || '').trim();
+  try { return JSON.parse(t); } catch (e) {}
+  var i = t.lastIndexOf('}');
+  while (i > 0) {
+    try { var a = JSON.parse(t.slice(0, i + 1) + ']'); if (Array.isArray(a)) return a; } catch (e2) {}
+    i = t.lastIndexOf('}', i - 1);
+  }
+  throw new Error('A leitura da foto veio cortada. Tenta de novo com menos fotos de uma vez.');
+}
